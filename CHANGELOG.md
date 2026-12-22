@@ -1,5 +1,11 @@
 # Historique de Projets+
 
+## 0.16.0 · 22 décembre 2026
+
+- Installation depuis GitHub, avec ou sans Smarty. Référencement automatique dans le catalogue et activation de la skill.
+- Sauvegarde, mise à jour, restauration et retrait depuis le même installateur Linux.
+- README centré sur l’installation et [guide d’utilisation](GUIDE.md) avec un exemple facultatif.
+
 ## 0.15.0 · 22 décembre 2026
 
 - Activation locale par instance Linux et skill connectée au port configuré.

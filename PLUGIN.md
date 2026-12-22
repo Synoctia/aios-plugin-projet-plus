@@ -8,34 +8,45 @@ icone: <path d="M3 4h14M3 10h14M3 16h14"/><circle cx="7" cy="4" r="2"/><circle c
 ---
 # Projets+
 
-Version 0.15.0 de Synoctia pour SMART AIOS V2. L’entrée du menu et Pont donnent accès aux cinq vues. Projets+ crée des fiches et y enregistre les jalons et les tâches. Les projets clos ou abandonnés restent à leur emplacement et passent en lecture seule jusqu’à leur restauration. Il utilise les services locaux d’Interface pour les commentaires du Bureau et la validation des livrables dans l’Outbox. Le verrou s’applique à chaque projet dans Projets+ et Smarty.
-
-La recherche inclut les archives. Le paquet fournit la skill facultative `creer-projet` dans `skills/creer-projet`. L’installateur du kit Linux la rend accessible par un lien depuis le répertoire des skills de cet AIOS. Elle utilise le service local de création sans dépendre de Smarty.
-
-Voir [le guide](README.md) pour le périmètre, la gestion des conflits et le retour à la version précédente. La discussion facultative sur chaque projet utilise le plugin Smarty.
+[Guide d’utilisation](GUIDE.md) · [Catalogue et installation manuelle](README.md#option-2--référencement-manuel)
 
 ## Brancher
 
-Vérifie qu’Interface 1.2.1 est disponible. Laisse l’entrée officielle `projets` intacte. Smarty est facultatif.
+Projets+ fonctionne seul. Conserve le plugin officiel `projets`. Installe Smarty uniquement sur demande.
 
-1. Sauvegarde l’AIOS et son catalogue. Pour cette version Linux, suis le guide `INSTALLATION.md` du kit P2-A fourni séparément. Arrête Interface avant toute modification des plugins. Utilise la commande `installer` du kit pour activer Projets+ et lier la skill `creer-projet`. Lance ensuite `verifier` depuis le kit.
-2. **Modifie `plugins/catalogue.json`** à la racine de l’AIOS pour référencer Projets+. Ajoute l’objet ci-dessous dans le tableau `plugins`. Si le même `nom` existe déjà, contrôle le dépôt et actualise cette entrée sans la dupliquer. Conserve les autres entrées et les réglages locaux.
+1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans sudo.
+2. Depuis cette racine, récupère la version publiée dans un dossier temporaire. Si le socle vient de télécharger exactement cette version, tu peux utiliser directement `outil="$PWD/plugins/projet-plus/installer.py"` à la place du clonage.
 
-```json
-{
-  "nom": "projet-plus",
-  "titre": "Projets+",
-  "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
-  "poids": "89 Ko",
-  "depot": "Synoctia/aios-plugin-projet-plus",
-  "version": "0.15.0",
-  "signes": [],
-  "requiert": [
-    "interface"
-  ]
-}
+```bash
+racine="$PWD"
+travail="$(mktemp -d)"
+git clone --depth 1 --branch v0.16.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
+outil="$travail/projet-plus/installer.py"
+python3 -I -B "$outil" diagnostic --root "$racine"
 ```
 
-3. Depuis la racine de l’AIOS, lance `python3 systeme/scripts/plugins.py liste`. Vérifie que `projet-plus` apparaît une seule fois avec la mention « branché, version 0.15.0 ». Après redémarrage d’Interface, vérifie que les projets existants s’ouvrent en lecture seule lors de la première installation.
+3. Si le diagnostic réussit, arrête Interface avec son gestionnaire habituel. Pour une première activation, lance les commandes ci-dessous. Si le diagnostic indique « Installation active », remplace `installer` par `maj`. En cas d’erreur, arrête la procédure et rapporte le message.
 
-Le catalogue sert au référencement. Le kit gère aussi l’activation locale, les empreintes des fichiers et les sauvegardes. Pour ce pilote, utilise le kit pour les mises à jour et le retrait. Une mise à jour générale via `plugins.py maj` pourrait remplacer le code sans synchroniser l’activation. Cible les autres plugins individuellement. En cas de retrait définitif, enlève uniquement l’entrée `projet-plus` du tableau.
+```bash
+python3 -I -B "$outil" installer --root "$racine"
+python3 -I -B "$outil" verifier --root "$racine"
+python3 systeme/scripts/plugins.py liste
+```
+
+4. Vérifie que `projet-plus` apparaît une seule fois en version 0.16.0. Relance Interface. Ouvre Projets+ et vérifie la lecture seule initiale des fiches existantes. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
+
+L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. Il refuse les dépôts inattendus et les doublons. Le téléchargement par le socle seul laisse l’activation à faire. Les empreintes vérifient la copie des fichiers. Utilise toujours le dépôt Synoctia attendu.
+
+## Exemple facultatif
+
+Après redémarrage, uniquement sur demande, lance `python3 -I -B "$outil" exemple --root "$racine"` pour lister les domaines. Relance avec `--domaine NOM` pour créer un seul projet fictif et obtenir son lien. Suis ensuite le [parcours de cinq minutes](GUIDE.md#découvrir-projets-en-cinq-minutes).
+
+## Mettre à jour, restaurer ou retirer
+
+Utilise une copie temporaire de l’installateur publiée avec la version cible. Arrête Interface avant toute modification. Reprends les contrôles ci-dessus et redémarre Interface ensuite. Évite une mise à jour globale par `plugins.py maj` qui remplacerait le code sans synchroniser l’activation. Cible les autres plugins individuellement.
+
+- **Mise à jour**. Utilise `maj`. Pour ajouter ou mettre à jour Smarty, ajoute `--avec-smarty` avec un accès Git SSH au dépôt privé. Depuis l’ancien kit avec Smarty, mets à jour les deux ensemble.
+- **Restauration**. Utilise `restaurer --sauvegarde NOM` avec le nom du dossier affiché avant l’opération à annuler. Cette commande remet le code des plugins sauvegardés et adapte le catalogue. Elle conserve les fiches, verrous et propositions courants.
+- **Retrait**. Utilise `retirer --smarty-seul` pour garder Projets+ ou `retirer` pour enlever les deux et le lien de la skill. Les entrées ajoutées automatiquement sont retirées, celles fournies manuellement sont rétablies. Contrôle le résultat avec `python3 systeme/scripts/plugins.py liste` après un retrait complet.
+
+Chaque commande de gestion prend aussi `--root "$racine"`. Les sauvegardes locales se trouvent dans `.git/projets-plus/sauvegardes/`. Elles incluent les données locales des plugins, mais ne couvrent pas les fiches de l’AIOS.

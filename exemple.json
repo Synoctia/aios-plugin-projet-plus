@@ -1,0 +1,9 @@
+{
+  "titre": "Démo Projets+ · Site vitrine de l’atelier",
+  "resume": "Permettre aux visiteurs de demander un devis depuis leur téléphone.",
+  "jalons": [
+    {"nom": "Formulaire", "delai": 2, "taches": ["Tester le formulaire sur mobile", "Relire le message de confirmation"]},
+    {"nom": "Publication", "delai": 7, "taches": ["Publier le site"]}
+  ],
+  "taches": ["Prévenir l’équipe de la mise en ligne"]
+}
