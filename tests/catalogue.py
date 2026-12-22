@@ -17,6 +17,11 @@ class Catalogue(unittest.TestCase):
         verifier = outil["verifier_duo_windows"]
         duo = {n: {"VERSION": (outil["ENTREES"][n]["version"] + "\n").encode()} for n in (pp, sm)}
         verifier(duo)
+        precedente = {pp: {"VERSION": b"0.18.0"}, sm: {"VERSION": b"0.10.0"}}
+        verifier(precedente)
+        for nom_plugin in (pp, sm):
+            with self.assertRaisesRegex(ValueError, "incompatibles"):
+                verifier({**duo, nom_plugin: precedente[nom_plugin]})
         verifier({pp: {"VERSION": b"0.17.1\n"}})
         for plugin, ancien in ((pp, b"0.17.1\n"), (sm, b"0.9.0\n")):
             with self.assertRaisesRegex(ValueError, "incompatibles"):

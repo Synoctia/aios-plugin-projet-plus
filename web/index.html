@@ -119,6 +119,7 @@
       <button class="btn petit" type="button" data-unlock>Activer l’édition</button>
     </div>
     <div id="smarty-scroll" tabindex="0" role="region" aria-label="Discussion">
+      <div id="smarty-motif" role="status" aria-atomic="true"></div>
       <div id="smarty-start" hidden>
         <h3>Que veux-tu vérifier ?</h3>
         <p>Choisis une question ou écris la tienne.</p>
@@ -133,9 +134,8 @@
     </div>
     <span id="smarty-copie" class="sr" role="status"></span>
     <div class="smarty-compose">
-      <div id="smarty-motif" role="status"></div>
       <div id="smarty-erreur" role="alert"></div>
-      <button type="button" class="btn petit" id="smarty-refresh" hidden>Actualiser</button>
+      <button type="button" class="btn petit" id="smarty-refresh" aria-describedby="smarty-motif smarty-erreur" hidden>Actualiser</button>
       <details id="smarty-sources">
         <summary id="smarty-envoi"></summary>
         <p>Seul l’agent sélectionné reçoit ta question, les trois derniers échanges de son fil pour ce projet et le contenu des fiches listées ci-dessous. Utilise des données fictives.</p>

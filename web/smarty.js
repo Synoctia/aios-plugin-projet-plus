@@ -26,6 +26,24 @@ window.ProjetPlusSmarty = (() => {
   }
 
   const disponible=id=>info?.agents?.[id]?.disponible===true;
+  function diagnostic(){
+    const causes=new Map();
+    for(const [id,nom] of Object.entries(names)){
+      const etat=info.agents?.[id];
+      if(!etat||etat.nonPrisEnCharge)continue;
+      const motif=typeof etat.motif==='string'?etat.motif.trim():'';
+      if(!motif)continue;
+      if(!causes.has(motif))causes.set(motif,[]);
+      causes.get(motif).push(nom);
+    }
+    const lignes=[text('strong','Aucun agent disponible.')];
+    for(const [motif,noms] of causes){
+      lignes.push(text('p',noms.join(' et ')+' · '+motif));
+    }
+    if(!causes.size)lignes.push(text('p','Vérifie l’installation et la connexion de ton agent.'));
+    $('motif').replaceChildren(...lignes);
+    $('scroll').scrollTop=0;
+  }
   const discussion=$('mode-discussion'), propositions=$('mode-propositions');
   let proposer=false;
   function choisirMode(actions){
@@ -184,7 +202,7 @@ window.ProjetPlusSmarty = (() => {
         if(!choix){
           attente();
           controls();
-          $('motif').textContent='Aucun agent disponible. Vérifie que Codex ou Claude Code est installé et connecté à ton abonnement, puis clique sur « Actualiser ».';
+          diagnostic();
           $('refresh').hidden=false;
           await SuiviSmarty.rafraichir(slug);
           return;

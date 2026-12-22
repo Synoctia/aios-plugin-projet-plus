@@ -62,9 +62,9 @@ ENTREES = {
         "nom": "projet-plus",
         "titre": "Projets+",
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
-        "poids": "105 Ko",
+        "poids": "106 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.18.0",
+        "version": "0.18.1",
         "signes": [],
         "requiert": [
             "interface"
@@ -74,9 +74,9 @@ ENTREES = {
         "nom": "smarty",
         "titre": "Smarty",
         "description": "Discuter d’un projet et examiner les modifications proposées par un agent.",
-        "poids": "25 Ko",
+        "poids": "26 Ko",
         "depot": "Synoctia/aios-plugin-smarty",
-        "version": "0.10.0",
+        "version": "0.10.1",
         "signes": [],
         "requiert": [
             "interface",
@@ -233,10 +233,27 @@ def verifier_duo_windows(plugins):
     # Une restauration contourne la sélection des tags. Elle ne doit jamais
     # réactiver sous Windows un lanceur conçu uniquement pour Bubblewrap.
     if SM in plugins:
-        for nom in (PP, SM):
-            version = plugins.get(nom, {}).get("VERSION", b"").strip()
-            exiger(version == ENTREES[nom]["version"].encode("ascii"),
-                   "Versions de Projets+ et Smarty incompatibles sous Windows. Mets à jour les deux plugins.")
+        versions = tuple(plugins.get(n, {}).get("VERSION", b"").strip() for n in (PP, SM))
+        cible = tuple(ENTREES[n]["version"].encode("ascii") for n in (PP, SM))
+        exiger(versions in (cible, (b"0.18.0", b"0.10.0")),
+               "Versions de Projets+ et Smarty incompatibles sous Windows. Mets à jour les deux plugins.")
+
+
+def diagnostic_smarty(root, plugins):
+    # Contrôle facultatif après validation du manifeste. L’absence de session
+    # ne doit pas faire échouer une installation ni bloquer Projets+.
+    if not WINDOWS or SM not in plugins:
+        return
+    if plugins[SM]["VERSION"].strip() != ENTREES[SM]["version"].encode("ascii"):
+        print("Smarty · Mets les deux plugins à jour pour obtenir le diagnostic.")
+        return
+    try:
+        resultat = subprocess.run(["node", str(root / "plugins/smarty/windows.js"), "--diagnostic"],
+                                  cwd=root, stdin=subprocess.DEVNULL, capture_output=True,
+                                  timeout=18, check=True)
+        print("Smarty ·", resultat.stdout.decode("utf-8").strip())
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        print("Smarty · Diagnostic indisponible. Relance Interface puis ouvre le dialogue.")
 
 
 def installation(root, cfg):
@@ -469,7 +486,8 @@ def main():
                 paquet(PP)
                 print("Installation active" if meta else "Activation requise")
                 if WINDOWS:
-                    print("Projets+ vérifié sur NTFS. Smarty vérifie les agents à l’ouverture du dialogue.")
+                    print("Projets+ vérifié sur NTFS.")
+                    diagnostic_smarty(root, courants)
                 else:
                     print("Paquets vérifiés. Bubblewrap", "présent" if os.access("/usr/bin/bwrap", os.X_OK) else "absent, Smarty indisponible")
                 if meta and meta["port"] != cfg["port"]:
@@ -482,6 +500,7 @@ def main():
             else:
                 exiger("creer-projet/SKILL.md" in texte(root / INDEX[0]), "Index de la skill incomplet")
                 print("Installation vérifiée")
+                diagnostic_smarty(root, courants)
             return
         if action == "installer":
             exiger(not meta, "Installation existante. Utiliser maj.")
@@ -513,6 +532,8 @@ def main():
             except OSError:
                 raise ValueError(f"Port {port} occupé ou indisponible. Arrête Interface avant toute modification.")
         appliquer(root, cfg, courants, nouveaux, meta, data)
+        if action in ("installer", "maj"):
+            diagnostic_smarty(root, nouveaux)
 
 
 def exemple(root, domaine):

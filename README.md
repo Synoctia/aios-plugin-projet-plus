@@ -8,7 +8,7 @@ Plugin pour [SMART AIOS](https://github.com/thomrichard/aios-V2) développé par
 
 - SMART AIOS V2 avec Interface 1.2.1
 - Linux ou Windows 11 natif sur NTFS, avec Git, Python 3.10+ et Node.js 18+.
-- Smarty est facultatif. Sous Windows, il utilise la CLI de Codex Desktop dans un AppContainer.
+- Smarty est facultatif. Sous Windows, il détecte automatiquement l’application de bureau avec Codex.
 
 ## Installation
 
@@ -33,9 +33,9 @@ Ajoute cet objet au tableau `plugins` en conservant les autres entrées. Si `pro
   "nom": "projet-plus",
   "titre": "Projets+",
   "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
-  "poids": "105 Ko",
+  "poids": "106 Ko",
   "depot": "Synoctia/aios-plugin-projet-plus",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "signes": [],
   "requiert": ["interface"]
 }

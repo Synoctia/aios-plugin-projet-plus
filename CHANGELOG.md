@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.18.1 · 22 décembre 2026
+
+- Affichage du diagnostic de Smarty dans le dialogue et contrôle préalable à l’installation sous Windows.
+- Mise à jour et restauration possibles depuis le couple Projets+ 0.18.0 et Smarty 0.10.0.
+
 ## 0.18.0 · 22 décembre 2026
 
 - Activation facultative de Smarty 0.10.0 sur Windows 11 avec Codex natif. Claude Code reste réservé à Linux.

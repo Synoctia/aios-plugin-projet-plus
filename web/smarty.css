@@ -34,8 +34,9 @@
 #smarty-fil article>strong{display:block;font-size:13px;margin-bottom:4px}
 #smarty-fil [data-role=user] p{white-space:pre-wrap}
 .smarty-compose{padding:12px var(--pad) 16px;border-top:1px solid var(--bord);font-size:13px}
-#smarty-motif:not(:empty),#smarty-erreur:not(:empty){border-radius:6px;padding:8px 10px;background:var(--surface-2);margin-bottom:8px;max-height:17dvh;overflow:auto}
-#smarty-erreur:not(:empty){border-left:3px solid var(--danger)}
+#smarty-motif:not(:empty){max-width:65ch;margin:auto;border-radius:9px;padding:14px;background:var(--surface-2)}
+#smarty-motif p{margin:8px 0 0}
+#smarty-erreur:not(:empty){border-radius:6px;padding:8px 10px;background:var(--surface-2);margin-bottom:8px;max-height:17dvh;overflow:auto;border-left:3px solid var(--danger)}
 #main .smarty-compose #smarty-lecture{
   margin:0 auto 8px;padding:8px 10px;border-radius:6px;color:var(--texte);background:var(--surface-2);font-size:13px
 }
