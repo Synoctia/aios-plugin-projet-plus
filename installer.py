@@ -62,7 +62,7 @@ ENTREES = {
         "nom": "projet-plus",
         "titre": "Projets+",
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
-        "poids": "98 Ko",
+        "poids": "104 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
         "version": "0.17.0",
         "signes": [],
@@ -185,6 +185,7 @@ def cible(root):
            "Linux ou Windows avec Python 3.10+ requis")
     if WINDOWS:
         exiger(re.fullmatch(r"[a-zA-Z]:", root.drive), "Choisir un dossier local sur NTFS.")
+        win.verifier_volume(root)
         exiger(win.UID != "S-1-5-18", "Lancer depuis la session de l’utilisateur.")
     else:
         exiger(os.getuid() != 0, "Lancer depuis le compte propriétaire, sans sudo")
@@ -293,7 +294,7 @@ def indexer(root):
     source = """import runpy, json
 i=runpy.run_path('systeme/scripts/index.py')
 print(json.dumps([i['index_skills'](),i['page_outbox']()]))"""
-    result = subprocess.run([sys.executable, "-I", "-B", "-c", source], cwd=root,
+    result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", source], cwd=root,
                             check=True, timeout=60, capture_output=True)
     return [s.encode() for s in json.loads(result.stdout)]
 

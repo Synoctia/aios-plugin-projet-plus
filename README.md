@@ -32,7 +32,7 @@ Ajoute cet objet au tableau `plugins` en conservant les autres entrées. Si `pro
   "nom": "projet-plus",
   "titre": "Projets+",
   "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
-  "poids": "98 Ko",
+  "poids": "104 Ko",
   "depot": "Synoctia/aios-plugin-projet-plus",
   "version": "0.17.0",
   "signes": [],

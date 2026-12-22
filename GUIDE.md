@@ -2,7 +2,7 @@
 
 À l’installation, les projets existants sont en lecture seule. Après déverrouillage, chaque fiche compatible `projets/<identifiant>.md` peut être modifiée depuis Projets+. Un projet créé avec le gabarit d’AIOS apparaît après **Relire**. Son identifiant se compose de lettres minuscules sans accent, de chiffres et de tirets entre les mots. Projets officiel reste accessible depuis le menu SM4RT.
 
-Ce pilote Synoctia cible GNU/Linux, le contrat SMART AIOS 1 et Interface 1.2.1, avec Projets 2.1.0 et Pont 1.0.3. Il utilise le serveur Node d’Interface. Les fonctions de gestion du projet restent utilisables sans Smarty.
+Ce pilote Synoctia cible GNU/Linux et Windows 11 natif sur NTFS, le contrat SMART AIOS 1 et Interface 1.2.1, avec Projets 2.1.0 et Pont 1.0.3. Il utilise le serveur Node d’Interface. Toutes les fonctions de gestion de projet sont disponibles sous Windows. L’assistant facultatif Smarty est réservé à Linux.
 
 ## Découvrir Projets+ en cinq minutes
 

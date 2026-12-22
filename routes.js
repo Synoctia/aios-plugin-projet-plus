@@ -80,7 +80,8 @@ module.exports=({outils,racine,dossier}={})=>{
       }
       try {
         const espace = inventaire(outils);
-        if(racine&&!actif(espace.root,contexte.req))throw erreur(403,'Instance de Projets+ non activée.');
+        const active=actif(espace.root,contexte.req);
+        if(racine&&!active)throw erreur(403,'Instance de Projets+ non activée.');
         if (!action) {
           const projets = [];
           for (const [slug, fiche] of espace.projets) {
@@ -91,7 +92,7 @@ module.exports=({outils,racine,dossier}={})=>{
             }
           }
           let domaines=[];
-          if(actif(espace.root,contexte.req)&&espace.statuts.includes('actif')){
+          if(active&&espace.statuts.includes('actif')){
             try{domaines=creation.domaines(outils);}catch{}
             if(!domaines.length)espace.avertissements.push('Création indisponible. Vérifie les domaines dans les réglages.');
           }
@@ -113,7 +114,7 @@ module.exports=({outils,racine,dossier}={})=>{
         } };
         const lecture = { ...espace, o };
         const projet = detail(lecture, slug, fiche, true);
-        if(actif(espace.root,contexte.req))acces(lecture,fiche,projet);
+        if(active)acces(lecture,fiche,projet);
         return enrichir(lecture, projet);
       } catch (e) {
         // Ne pas faire remonter les chemins absolus, ni le détail d'une erreur système.

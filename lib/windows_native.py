@@ -59,6 +59,20 @@ AUTORISES = {UID, "S-1-5-18", "S-1-5-32-544"}  # compte, SYSTEM et administrateu
 LECTEURS_PRIVES = AUTORISES | {"S-1-3-4"}
 
 
+def verifier_volume(root):
+    # Une lettre de lecteur peut aussi désigner un partage réseau.
+    volume = fonction(kernel, "GetVolumePathNameW", w.BOOL, w.LPCWSTR, w.LPWSTR, w.DWORD)
+    type_disque = fonction(kernel, "GetDriveTypeW", w.UINT, w.LPCWSTR)
+    info = fonction(kernel, "GetVolumeInformationW", w.BOOL, w.LPCWSTR, w.LPWSTR, w.DWORD,
+                    ptr, ptr, ptr, w.LPWSTR, w.DWORD)
+    chemin = c.create_unicode_buffer(32768)
+    format_fs = c.create_unicode_buffer(256)
+    verifier(volume(str(root), chemin, len(chemin)))
+    verifier(info(chemin.value, None, 0, None, None, None, format_fs, len(format_fs)))
+    if type_disque(chemin.value) not in (2, 3) or format_fs.value != "NTFS":
+        raise ValueError("Choisir un dossier local sur NTFS.")
+
+
 def proprietaire(path, prive=False):
     """Refuser les ACL nulles, les autorisations inconnues et les redirections."""
     st = path.lstat()

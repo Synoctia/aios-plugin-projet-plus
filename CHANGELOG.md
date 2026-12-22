@@ -1,5 +1,11 @@
 # Historique de Projets+
 
+## 0.17.0 · 22 décembre 2026
+
+- Projets+ fonctionne sous Windows 11 natif sur NTFS avec un compte standard. Smarty reste disponible sous Linux.
+- L’installateur vérifie les droits locaux et relie la skill de création par une jonction sous Windows.
+- Les empreintes restent stables avec la conversion des fins de ligne de Git. Les noms réservés de Windows sont refusés à la création sur les deux plateformes.
+
 ## 0.16.0 · 22 décembre 2026
 
 - Installation depuis GitHub, avec ou sans Smarty. Référencement automatique dans le catalogue et activation de la skill.
