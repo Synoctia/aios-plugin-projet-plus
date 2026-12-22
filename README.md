@@ -1,6 +1,6 @@
 # Projets+
 
-Gère tes projets depuis le Pont. Suis les tâches en liste ou en Kanban, avec leurs jalons, échéances et livrables.
+Retrouve tous tes projets, leurs échéances et les prochaines actions depuis le Pont. Ouvre une fiche pour suivre les jalons, les livrables et les tâches en liste ou en Kanban.
 
 Plugin pour [SMART AIOS](https://github.com/thomrichard/aios-V2) développé par [Synoctia](https://github.com/Synoctia).
 
@@ -35,7 +35,7 @@ Ajoute cet objet au tableau `plugins` en conservant les autres entrées. Si `pro
   "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
   "poids": "111 Ko",
   "depot": "Synoctia/aios-plugin-projet-plus",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "signes": [],
   "requiert": ["interface"]
 }

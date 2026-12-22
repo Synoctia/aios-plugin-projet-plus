@@ -19,6 +19,41 @@ class SansRedirection(HTTPRedirectHandler):
         return None
 
 
+def tester_synthese(page, origine):
+    from playwright.sync_api import expect
+
+    base = origine + "/plugins/projet-plus/"
+    fiche = page.locator("a.pp-row[data-slug=atelier-photo]")
+    page.goto(base)
+    expect(fiche).to_be_visible()
+    expect(page.locator("#mode")).to_be_hidden()
+    expect(page.locator(".pp-summary button, .pp-summary input")).to_have_count(0)
+    page.locator("#query").fill("photo")
+    page.locator("#filters-toggle").click()
+    page.locator("#filter-status").select_option("actif")
+    total = page.locator(".pp-total")
+    expect(total).to_have_text(str(page.locator("a.pp-row").count()))
+    fiche.press("Enter")
+    expect(page.locator("#project-title")).to_be_visible()
+    page.locator("#all-projects").click()
+    expect(fiche).to_be_visible()
+    expect(page.locator("#query")).to_have_value("photo")
+    expect(page.locator("#filter-status")).to_have_value("actif")
+    page.locator("#query").fill("recherche-sans-correspondance-98247")
+    expect(total).to_have_text("0")
+    page.locator("#clear-search").click()
+    expect(fiche).to_be_visible()
+    page.set_viewport_size({"width": 360, "height": 780})
+    expect(fiche).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    fiche.click()
+    expect(page.locator("#project-title")).to_be_visible()
+    page.go_back()
+    expect(fiche).to_be_visible()
+    print("Synthèse, filtres, ouverture au clavier, retour et affichage mobile OK")
+
+
 def tester_statut(origine):
     from playwright.sync_api import sync_playwright, expect
 
@@ -28,6 +63,8 @@ def tester_statut(origine):
         page.set_default_timeout(6000)
         ecritures = []
         page.on("request", lambda r: ecritures.append(r.url) if r.method == "POST" else None)
+        tester_synthese(page, origine)
+        assert not ecritures
         page.goto(origine + "/plugins/projet-plus/?slug=atelier-photo")
         statut = page.locator(".edit-state")
         mode = page.locator("#mode")
@@ -216,6 +253,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--reprise", action="store_true", help="Relire après redémarrage sans nouvelle création")
-    parser.add_argument("--navigateur", action="store_true", help="Tester le menu de statut avec Playwright et Chromium")
+    parser.add_argument("--navigateur", action="store_true", help="Tester la synthèse et le menu de statut avec Playwright et Chromium")
     args = parser.parse_args()
     tester(args.root, args.reprise, args.navigateur)

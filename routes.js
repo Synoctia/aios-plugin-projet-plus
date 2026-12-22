@@ -10,7 +10,7 @@ const creation=require('./lib/creation');
 const {carte,enrichir}=require('./lib/livrables');
 const {inventaire,detail,estArchive}=require('./lib/projets');
 const {historique}=require('./lib/historique');
-const {verifierProjet,appliquer}=require('./web/edition');
+const {verifierProjet,appliquer,choix}=require('./web/edition');
 const {identifiant,regler,verrouille,avecEcriture}=require('./lib/acces');
 
 const {instance,autorisee}=require('./lib/instance');
@@ -86,7 +86,9 @@ module.exports=({outils,racine,dossier}={})=>{
           const projets = [];
           for (const [slug, fiche] of espace.projets) {
             try {
-              projets.push(carte(espace, detail(espace, slug, fiche, false)));
+              const projet=detail(espace,slug,fiche,false);
+              const action=choix(null,projet).cible?.t.texte||projet.prochaine;
+              projets.push({...carte(espace,projet),action});
             } catch {
               espace.avertissements.push('Fiche illisible · ' + slug);
             }

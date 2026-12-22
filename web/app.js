@@ -85,6 +85,17 @@
   function effacerRecherche(){
     query.value=statusFilter.value=domainFilter.value='';
   }
+  const summary=window.ProjetPlusSynthese({esc,icon,state,href,nomDomaine,time,today,date,percent,relativeDate});
+  let portfolio=false;
+  function layout(home){
+    portfolio=home;
+    $('main').classList.toggle('portfolio',home);
+    $('view').hidden=home;
+    $('all-projects').hidden=home;
+    query.placeholder=home?'Rechercher un projet…':'Rechercher…';
+    if(home)$('reload').before($('project-search'));
+    else $('picker').before($('project-search'));
+  }
   function navigation(){
     const mots=normaliser(query.value).split(' ').filter(Boolean);
     const nb=Number(!!statusFilter.value)+Number(!!domainFilter.value);
@@ -93,7 +104,7 @@
       if(statusFilter.value&&statusFilter.value!==p.statut)return false;
       if(domainFilter.value&&domainFilter.value!==p.domaine)return false;
       if(!mots.length)return true;
-      const texte=normaliser([p.titre,p.resume,p.prochaine,nomDomaine(p.domaine),label(p.statut)].join(' '));
+      const texte=normaliser([p.titre,p.resume,p.prochaine,p.action,nomDomaine(p.domaine),label(p.statut)].join(' '));
       return mots.every(m=>texte.includes(m));
     });
     const actifs=visibles.filter(p=>!archive(p)),archives=visibles.filter(archive);
@@ -110,7 +121,9 @@
       groupe('En cours',actifs)+groupe('Archives',archives);
     const liens=liste=>liste.map(p=>`<a class="choice" data-slug="${esc(p.slug)}" href="${esc(href(p.slug))}">
       <strong>${esc(p.titre)}</strong><span>${state(p.statut)}${icon('right')}</span></a>`).join('');
-    $('list').innerHTML=liens(actifs)+(archives.length?
+    const message=filtre?'Aucun projet en cours ne correspond à ta recherche.':
+      !projects.length&&domaines.length?'Crée ton premier projet avec « Nouveau ».':'Aucun projet en cours.';
+    $('list').innerHTML=(portfolio?summary(actifs,message):liens(actifs))+(archives.length?
       `<details id="archives" ${ouvert?'open':''}><summary>Archives · ${archives.length}</summary>${liens(archives)}</details>`:'');
   }
   let archivesOuvertes=false;
@@ -131,7 +144,7 @@
   }
   function rechercher(){
     navigation();
-    marquer(current?.slug||slugInUrl(),false);
+    if(!portfolio)marquer(current?.slug||slugInUrl(),false);
     $('projects').scrollTop=0;
   }
   query.oninput=statusFilter.onchange=domainFilter.onchange=rechercher;
@@ -155,14 +168,17 @@
     return `<div class="panel fault" role="alert"><h2>Lecture indisponible</h2>${empty(err.message)}
       <button type="button" class="btn" data-retry>Réessayer</button></div>`;
   }
-  async function load() {
+  async function load(focus=false) {
     if (busy) return;
     feedback('');
     $('new-project').disabled=true;
+    $('projects').inert=true;
     $('view').inert = true;
     $('mode').disabled=true;
     $('undo').hidden = true;
     controller?.abort();
+    feedRequest?.abort();
+    observer?.disconnect();
     loading?.abort();
     loading = new AbortController();
     const {signal} = loading;
@@ -179,26 +195,40 @@
       domaines=result.domaines||[];
       fin=result.fin||['clos','abandonne'];
       projects = result.projets.sort((a,b) => rank(a.statut)-rank(b.statut) || String(b.maj||'').localeCompare(a.maj||'') || a.titre.localeCompare(b.titre,'fr'));
+      const slug=slugInUrl();
+      layout(!slug);
       filtres();
       navigation();
-      if (!projects.length) {
-        current = null;
-        $('view').inert=false;
-        $('mode').hidden=true;
-        $('view').innerHTML=empty(domaines.length?'Crée ton premier projet avec « Nouveau ».':'Aucun projet à afficher.');
-        $('view').setAttribute('aria-busy','false');
-        return;
+      $('projects').inert=false;
+      if(slug)return await select(slug,focus);
+      current=null;
+      documents=[];
+      $('view').inert=false;
+      $('view').replaceChildren();
+      $('view').setAttribute('aria-busy','false');
+      $('mode').hidden=true;
+      document.title='Tous les projets · Projets+';
+      $('announcement').textContent='Tous les projets';
+      if(focus){
+        $('pp-title').focus({preventScroll:true});
+        window.scrollTo({top:0,behavior:'instant'});
       }
-      await select(slugInUrl() || current?.slug || initialSlug());
     } catch (e) {
       if (!signal.aborted) {
         current = null;
+        layout(false);
+        $('list').replaceChildren();
         $('view').inert = false;
         $('view').innerHTML = errorMessage(e);
         $('view').setAttribute('aria-busy','false');
       }
     }
-    finally{if(!signal.aborted)$('new-project').disabled=false;}
+    finally{
+      if(!signal.aborted){
+        $('projects').inert=false;
+        $('new-project').disabled=false;
+      }
+    }
   }
   async function select(slug, focus=false) {
     if (busy) return;
@@ -223,6 +253,10 @@
     current = null;
     documents = [];
     if ($('reader').open) $('reader').close();
+    if(portfolio){
+      layout(false);
+      navigation();
+    }
     marquer(slug);
     $('view').setAttribute('aria-busy','true');
     $('view').innerHTML = empty('Lecture du projet…');
@@ -413,7 +447,6 @@
       <strong>${n==null?'—':percent(n)}</strong></span>
       <span class="progress-text"><b>${base} ${icon('info')}</b>${n==null?'Non renseigné':p.faites+' / '+allTasks(p).length+(allTasks(p).length===1?' tâche réalisée':' tâches réalisées')}</span></button>`;
   }
-  const initialSlug=()=>projects[0]?.slug;
   const tabs={overview:'Vue d’ensemble', tasks:'Jalons et tâches', decisions:'Décisions', docs:'Documents', history:'Historique'};
   const readTab=()=>{
     const key=new URLSearchParams(location.search).get('vue');
@@ -683,10 +716,12 @@
     $('undo').textContent=archive(p)?'↶ Annuler l’archivage':'↶ Annuler';
     $('undo').hidden=!archivageAnnulable(p)&&!(can&&(last?.hash===p.edition.hash||SuiviSmarty.derniere()?.base===p.edition.hash));
     const entry=projects.find(x=>x.slug===p.slug);
-    if(entry&&(entry.statut!==p.statut||entry.prochaine!==p.prochaine)){
+    const actionTexte=plan(p)?.cible?.t.texte||p.prochaine;
+    if(entry&&(entry.statut!==p.statut||entry.prochaine!==p.prochaine||entry.action!==actionTexte)){
       const nouveauStatut=entry.statut!==p.statut;
       entry.statut=p.statut;
       entry.prochaine=p.prochaine;
+      entry.action=actionTexte;
       if(nouveauStatut){
         projects.sort((a,b)=>rank(a.statut)-rank(b.statut)||a.titre.localeCompare(b.titre,'fr'));
         filtres();
@@ -1069,6 +1104,13 @@
     revue.clear();
     $('reader-body').replaceChildren();
   };
+  $('all-projects').onclick=e=>{
+    if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    if(busy)return;
+    history.pushState(null,'',location.pathname);
+    navigate();
+  };
   $('list').addEventListener('click',e=>{
     const a=e.target.closest('a[data-slug]');
     if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -1095,7 +1137,7 @@
     }
   };
   $('new-project').onclick=nouveau;
-  $('reload').onclick=load;
+  $('reload').onclick=()=>load();
   let pendingNavigation=false;
   function navigate(){
     $('ap-confirm')?.close();
@@ -1104,8 +1146,13 @@
     CartesSmarty.fermer();
     if($('smarty-dialog').open)$('smarty-dialog').close();
     if(busy){pendingNavigation=true;return;}
-    const slug=slugInUrl()||initialSlug();
-    if(!slug)return load();
+    const slug=slugInUrl();
+    if(!slug){
+      $('editor').close();
+      $('reader').close();
+      $('conflict').close();
+      return load(true);
+    }
     if(current?.slug===slug){
       if($('editor').open)$('editor').close();
       if($('reader').open)$('reader').close();

@@ -74,6 +74,14 @@ test('la liste indique la version chargée de Projets+', async () => {
   assert.equal(liste.version, attendu);
 });
 
+test('la synthèse affiche la première tâche ouverte sans remplacer la prochaine étape de la fiche', async () => {
+  const { get } = espace();
+  const { projets: [p] } = await get['']({}, GET);
+  assert.equal(p.action, 'Relecture');
+  assert.equal(p.prochaine, 'Relire');
+  assert.equal(p.edition, undefined);
+});
+
 test('avancement officiel, jalons, sous-tâches et cases hors calcul sans doublons', async () => {
   const { get } = espace();
   const { projets: [p] } = await get['']({}, GET);

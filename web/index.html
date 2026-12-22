@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="confirmation.css?v=0140">
 <link rel="stylesheet" href="propositions.css?v=0140">
 <link rel="stylesheet" href="kanban.css?v=0190">
+<link rel="stylesheet" href="synthese.css?v=0200">
 </head>
 <body data-page="projet-plus">
 <script src="/assets/menu.js"></script>
@@ -25,8 +26,9 @@
       <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" stroke-linejoin="round"/></svg> Projets+</h1>
       <small id="plugin-version" title="Version active de Projets+" hidden></small>
     </div>
+    <a id="all-projects" href="?" hidden>← Tous les projets</a>
     <div class="tools">
-      <button type="button" class="read" id="mode" role="switch" aria-label="Édition du projet" aria-checked="false" disabled>Lecture</button>
+      <button hidden type="button" class="read" id="mode" role="switch" aria-label="Édition du projet" aria-checked="false" disabled>Lecture</button>
       <button id="undo" class="btn petit" title="Annuler la dernière modification enregistrée" hidden>↶ Annuler</button>
       <button class="btn petit" id="reload" title="Relire les projets sur le disque" aria-label="Relire les projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.6 6"/></svg><span>Relire</span></button>
     </div>
@@ -189,6 +191,7 @@
 <script src="edition.js?v=0190"></script>
 <script src="revue.js?v=0140"></script>
 <script src="kanban.js?v=0190"></script>
-<script src="app.js?v=0191"></script>
+<script src="synthese.js?v=0200"></script>
+<script src="app.js?v=0200"></script>
 </body>
 </html>

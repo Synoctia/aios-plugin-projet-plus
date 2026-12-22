@@ -24,6 +24,12 @@ Relis la proposition. Si elle convient, clique sur **Accepter**, puis **Voir la 
 
 Pour ranger l’exemple, clique sur son statut **Actif**, choisis **Abandonné** et indique « Fin de la découverte ». Tu le retrouveras sous **Archives**.
 
+## Tous les projets
+
+La page d’accueil affiche les projets en cours par échéance, puis les projets en pause. Les projets sans date viennent en dernier dans chaque groupe. Les compteurs suivent les filtres. Déplie **Archives** sous le tableau pour retrouver les projets clos ou abandonnés.
+
+La synthèse est en lecture seule. L’avancement et la prochaine action reprennent ceux de la fiche. Clique sur une ligne pour ouvrir le projet, puis sur **Tous les projets** pour revenir au tableau sans perdre tes filtres. Les liens directs vers les fiches et leurs onglets restent utilisables. Le bouton **Nouveau** se trouve sous le tableau.
+
 ## Retrouver un projet
 
 Saisis quelques mots du nom, de l’objectif, du domaine, du statut ou de la prochaine action. Les accents et les majuscules sont facultatifs. Les archives correspondantes se déplient. **Filtres** combine un statut et un domaine. Effacer la recherche réinitialise aussi les filtres. Entrée ouvre le premier résultat. Filtrer la liste laisse la fiche en cours ouverte jusqu’au choix d’un autre projet.

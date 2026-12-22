@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.20.0 · 22 décembre 2026
+
+- Projets+ s’ouvre sur « Tous les projets ». La synthèse affiche le statut, l’avancement, la prochaine action et l’échéance de chaque projet en cours. Les archives restent séparées.
+- Chaque ligne ouvre la fiche. Le retour à la synthèse conserve la recherche et les filtres.
+
 ## 0.19.1 · 22 décembre 2026
 
 - Le statut des projets verrouillés reste cliquable. Après confirmation de l’activation de l’édition, le choix du statut s’ouvre directement. Les archives et les fiches incompatibles gardent leurs protections.

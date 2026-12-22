@@ -22,7 +22,7 @@ Sous Windows, utilise PowerShell dans la racine de l’AIOS.
 ```powershell
 $racine = (Get-Location).Path
 $travail = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-git clone --depth 1 --branch v0.19.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
+git clone --depth 1 --branch v0.20.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
 $outil = Join-Path $travail "installer.py"
 python -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -32,7 +32,7 @@ Sous Linux, utilise Bash.
 ```bash
 racine="$PWD"
 travail="$(mktemp -d)"
-git clone --depth 1 --branch v0.19.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
+git clone --depth 1 --branch v0.20.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
 outil="$travail/projet-plus/installer.py"
 python3 -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -47,7 +47,7 @@ python3 -I -B "$outil" verifier --root "$racine"
 python3 systeme/scripts/plugins.py liste
 ```
 
-4. Vérifie que `projet-plus` apparaît une seule fois en version 0.19.1. Relance Interface. Ouvre Projets+ et vérifie la version affichée près du titre. À la première installation, les fiches existantes sont en lecture seule. Une mise à jour conserve les verrous. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
+4. Vérifie que `projet-plus` apparaît une seule fois en version 0.20.0. Relance Interface. Ouvre Projets+ et vérifie la version affichée près du titre. À la première installation, les fiches existantes sont en lecture seule. Une mise à jour conserve les verrous. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
 
 L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. Il refuse les dépôts inattendus et les doublons. Le téléchargement par le socle seul laisse l’activation à faire. Les empreintes vérifient la copie des fichiers. Utilise toujours le dépôt Synoctia attendu.
 

@@ -64,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "111 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.19.1",
+        "version": "0.20.0",
         "signes": [],
         "requiert": [
             "interface"
