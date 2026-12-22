@@ -1,5 +1,9 @@
 # Historique de Projets+
 
+## 0.18.3 · 22 décembre 2026
+
+- La skill `creer-projet` propose des choix argumentés quand le projet manque de précisions. Elle demande une validation distincte du plan avant de créer la fiche.
+
 ## 0.18.2 · 22 décembre 2026
 
 - Une sous-section de notes ou de liens après les tâches transversales ne bloque plus l’édition de la fiche. Les nouvelles tâches s’insèrent avant ces notes.

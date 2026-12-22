@@ -30,7 +30,9 @@ Saisis quelques mots du nom, de l’objectif, du domaine, du statut ou de la pro
 
 ## Préparer un projet avec un agent
 
-Depuis une nouvelle session ouverte à la racine de cet AIOS, utilise `$creer-projet` dans Codex ou `/creer-projet` dans Claude Code avec tes notes. Tu peux aussi demander « Prépare un projet de refonte du site avec une étape de cadrage puis une étape de réalisation ». Relis le plan avant de confirmer. L’agent peut proposer plusieurs jalons, leurs tâches et des tâches transversales. Le formulaire **Nouveau** reste disponible indépendamment des agents.
+Depuis une nouvelle session ouverte à la racine de cet AIOS, utilise `$creer-projet` dans Codex ou `/creer-projet` dans Claude Code avec tes notes. Tu peux aussi demander « Prépare un projet de refonte du site avec une étape de cadrage puis une étape de réalisation ».
+
+Si les étapes sont floues, l’agent te propose plusieurs façons de les organiser et explique sa préférence. Réponds avec tes mots ou en une ligne (`1A, 2C`). Si ta demande est claire, il passe directement à l’aperçu. Relis les jalons, les tâches et la prochaine action. L’agent attend ton accord avant de créer le projet, y compris après une correction. Le formulaire **Nouveau** reste disponible indépendamment des agents.
 
 La [skill](skills/creer-projet/SKILL.md) passe par le service local de Projets+ démarré dans ce même AIOS. La commande `apercu` ne crée aucun fichier. La commande `creer` vérifie l’empreinte de la fiche prévisualisée. Si le plan ou le jour de création change, recommence l’aperçu. La confirmation humaine est une étape de la skill. L’empreinte contrôle la correspondance du contenu.
 
