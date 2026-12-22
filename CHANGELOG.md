@@ -1,5 +1,9 @@
 # Historique de Projets+
 
+## 0.19.1 · 22 décembre 2026
+
+- Le statut des projets verrouillés reste cliquable. Après confirmation de l’activation de l’édition, le choix du statut s’ouvre directement. Les archives et les fiches incompatibles gardent leurs protections.
+
 ## 0.19.0 · 22 décembre 2026
 
 - La version active s’affiche à côté du titre Projets+.

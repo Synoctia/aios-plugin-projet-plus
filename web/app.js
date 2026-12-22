@@ -424,6 +424,13 @@
   function oublier(slug){annulations.delete(slug);last=null;}
   const compatible=p=>!!p?.edition?.hash&&!!window.ProjetPlusEdition;
   const writable=p=>compatible(p)&&!archive(p)&&p.verrouille===false;
+  const unlockable=p=>compatible(p)&&!archive(p)&&p.verrouille===true;
+  function statusButton(p){
+    const locked=unlockable(p);
+    if(!locked&&!writable(p))return state(p.statut);
+    const title=locked?'Activer l’édition pour modifier le statut ou archiver le projet':'Modifier le statut du projet';
+    return `<button type="button" class="edit-state" data-action="status" aria-haspopup="dialog" title="${title}" aria-label="${esc(label(p.statut))} · ${title}">${state(p.statut)}${icon('down')}</button>`;
+  }
   const restaurable=p=>compatible(p)&&archive(p)&&p.verrouille===false;
   const archivageAnnulable=p=>restaurable(p)&&last?.archivage&&last.hash===p.edition.hash;
   const plan=p=>window.ProjetPlusEdition?.choix(null,p);
@@ -696,7 +703,7 @@
     };
     $('view').innerHTML=`<section class="panel hero">
       <div class="summary">
-        <div class="meta">${can?`<button type="button" class="edit-state" data-action="status" aria-haspopup="dialog" title="Modifier le statut du projet">${state(p.statut)}${icon('down')}</button>`:state(p.statut)}<span>${esc(nomDomaine(p.domaine))}</span>
+        <div class="meta">${statusButton(p)}<span>${esc(nomDomaine(p.domaine))}</span>
         <span class="deadline">${icon('date')}${p.echeance?'Échéance · '+date(p.echeance):'Sans échéance'}</span>
         ${p.smarty&&window.ProjetPlusSmarty?window.ProjetPlusSmarty.button('ouvrir-smarty'):''}</div>
         <h2 tabindex="-1" id="project-title">${esc(p.titre)}</h2>
@@ -994,6 +1001,16 @@
       confirmation:'Retirer le verrou'});
     if(ok&&p===current&&p.verrouille)await toggleMode(true);
   }
+  async function editStatus(p){
+    if(unlockable(p)){
+      const ok=await ConfirmationProjetPlus.demander({titre:'Activer l’édition ?',contexte:p.titre,
+        sujet:'Ce projet est en lecture seule. Active l’édition pour changer son statut ou l’archiver.',
+        confirmation:'Activer l’édition'});
+      if(!ok||p!==current||busy||!unlockable(p))return;
+      await toggleMode();
+    }
+    if(p===current&&!busy&&writable(p))openEditor({type:'statut',statut:p.statut});
+  }
   function handleAction(id,b){
     const line=Number(b.closest('[data-line]')?.dataset.line);
     const g=boardVisible()?taskGroup(line):group(current);
@@ -1012,9 +1029,9 @@
       if(id==='unlock-archive'&&current.verrouille)return retirerVerrou(current);
       return;
     }
+    if(id==='status')return editStatus(current);
     if(!writable(current))return;
     switch(id){
-      case 'status':return openEditor({type:'statut',statut:current.statut});
       case 'resume-project':return openEditor({type:'statut',statut:'actif'});
       case 'close-project':return openEditor({type:'statut',statut:'clos'});
       case 'add-task':

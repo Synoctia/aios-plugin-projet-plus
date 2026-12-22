@@ -19,7 +19,56 @@ class SansRedirection(HTTPRedirectHandler):
         return None
 
 
-def tester(root, reprise):
+def tester_statut(origine):
+    from playwright.sync_api import sync_playwright, expect
+
+    with sync_playwright() as pw:
+        navigateur = pw.chromium.launch()
+        page = navigateur.new_page()
+        page.set_default_timeout(6000)
+        ecritures = []
+        page.on("request", lambda r: ecritures.append(r.url) if r.method == "POST" else None)
+        page.goto(origine + "/plugins/projet-plus/?slug=atelier-photo")
+        statut = page.locator(".edit-state")
+        mode = page.locator("#mode")
+        editeur = page.locator("#editor")
+        expect(mode).to_have_attribute("aria-checked", "false")
+        expect(statut.locator("svg")).to_be_visible()
+        statut.click()
+        page.locator("#ap-conserver").click()
+        expect(page.locator("#ap-confirm")).to_have_count(0)
+        expect(editeur).to_be_hidden()
+        assert not ecritures
+
+        # Une fiche modifiée ailleurs doit rester verrouillée.
+        route = "**/local/projet-plus/mode"
+        page.route(route, lambda r: r.fulfill(status=409, json={"error": "Conflit de version"}))
+        statut.click()
+        page.locator("#ap-confirmer").click()
+        expect(page.locator("#status")).to_have_text("Conflit de version")
+        expect(mode).to_have_attribute("aria-checked", "false")
+        expect(editeur).to_be_hidden()
+        page.unroute(route)
+
+        statut.click()
+        page.locator("#ap-confirmer").click()
+        choix = editeur.locator("[name=statut]")
+        expect(choix).to_have_value("actif")
+        expect(mode).to_have_attribute("aria-checked", "true")
+        choix.select_option("clos")
+        expect(page.locator("#apply")).to_have_text("Clore et archiver")
+        page.locator("#cancel").click()
+        statut.click()
+        expect(choix).to_have_value("actif")
+        page.locator("#cancel").click()
+        mode.click()
+        expect(mode).to_have_attribute("aria-checked", "false")
+        assert ecritures == [origine + "/local/projet-plus/mode"] * 3, ecritures
+        navigateur.close()
+    print("Statut en lecture seule, annulation, conflit et activation sans écriture de la fiche OK")
+
+
+def tester(root, reprise, navigateur=False):
     if not __debug__:
         raise SystemExit("Exécuter sans optimisation Python.")
     root = root.resolve(strict=True)
@@ -72,6 +121,10 @@ def tester(root, reprise):
         assert temoin.read_bytes() == initial
 
     bloquee("atelier-photo")
+    if navigateur:
+        tester_statut(origine)
+        bloquee("atelier-photo")
+        assert temoin.read_bytes() == initial
     if reprise:
         persistance()
         print("Verrous et relecture après redémarrage OK")
@@ -163,5 +216,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--reprise", action="store_true", help="Relire après redémarrage sans nouvelle création")
+    parser.add_argument("--navigateur", action="store_true", help="Tester le menu de statut avec Playwright et Chromium")
     args = parser.parse_args()
-    tester(args.root, args.reprise)
+    tester(args.root, args.reprise, args.navigateur)

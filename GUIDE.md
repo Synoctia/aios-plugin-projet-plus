@@ -42,7 +42,7 @@ La [skill](skills/creer-projet/SKILL.md) passe par le service local de Projets+ 
 
 Projets+ construit un identifiant à partir du nom. Il vérifie les noms déjà utilisés, archives comprises, et crée la fiche dans `projets/` sans remplacer de fichier. Il demande ensuite au service local d’Interface de mettre les index à jour. Si l’indexation échoue, la fiche existe déjà. Relis la liste et vérifie les index avant de poursuivre.
 
-Pour archiver un projet, active l’édition et clique sur son **statut**.
+Clique sur le **statut** du projet pour le modifier ou l’archiver. Si la fiche est verrouillée, confirme **Activer l’édition**. Le choix du statut s’ouvre alors directement. Tu peux annuler à cette étape et garder le statut actuel. L’édition restera activée pour ce projet.
 
 - Choisis **Clos** quand le travail est terminé. Vérifie les points en attente puis confirme la clôture.
 - Choisis **Abandonné** si tu arrêtes le projet, même avec des tâches ouvertes. Indique le motif.
