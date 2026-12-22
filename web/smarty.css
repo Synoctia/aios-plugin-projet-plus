@@ -36,6 +36,11 @@
 .smarty-compose{padding:12px var(--pad) 16px;border-top:1px solid var(--bord);font-size:13px}
 #smarty-motif:not(:empty){max-width:65ch;margin:auto;border-radius:9px;padding:14px;background:var(--surface-2)}
 #smarty-motif p{margin:8px 0 0}
+/* En l’absence d’agent, conserver l’historique des propositions et la relance. */
+#smarty-dialog:not(.smarty-grand):has(#smarty-motif:not(:empty)){height:auto}
+#smarty-dialog:has(#smarty-motif:not(:empty)) :is(#smarty-lecture,.smarty-mode,#smarty-form,.smarty-compose>.sp-note){display:none}
+#smarty-dialog:has(#smarty-motif:not(:empty)) #smarty-scroll{flex:auto;min-height:0}
+#smarty-dialog:has(#smarty-motif:not(:empty)) #smarty-refresh{display:block;width:auto;margin:auto}
 #smarty-erreur:not(:empty){border-radius:6px;padding:8px 10px;background:var(--surface-2);margin-bottom:8px;max-height:17dvh;overflow:auto;border-left:3px solid var(--danger)}
 #main .smarty-compose #smarty-lecture{
   margin:0 auto 8px;padding:8px 10px;border-radius:6px;color:var(--texte);background:var(--surface-2);font-size:13px
