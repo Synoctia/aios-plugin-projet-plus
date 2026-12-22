@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.18.2 · 22 décembre 2026
+
+- Une sous-section de notes ou de liens après les tâches transversales ne bloque plus l’édition de la fiche. Les nouvelles tâches s’insèrent avant ces notes.
+- Les cases à cocher non reconnues continuent de bloquer l’édition par précaution.
+
 ## 0.18.1 · 22 décembre 2026
 
 - Affichage du diagnostic de Smarty dans le dialogue et contrôle préalable à l’installation sous Windows.

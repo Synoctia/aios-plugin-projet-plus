@@ -95,6 +95,13 @@ def tester(root, reprise):
     assert slug in {p["slug"] for p in api(pp)["projets"]}
     assert not lire()["verrouille"]
 
+    # Une liste de références après les tâches ne doit ni compter comme une
+    # tâche ni empêcher l'édition de la fiche créée pour cette recette.
+    ressources = "### Ressources\n\n- Appareil photo\n- [Notice](notice.md) · à lire\n\n".encode()
+    decisions = "## Décisions".encode()
+    fichier.write_bytes(fichier.read_bytes().replace(decisions, ressources + decisions))
+    assert len(lire()["taches"]) == 1
+
     # Calculer l'aperçu avec la même fonction que le navigateur.
     calcul = """
     const {appliquer} = require('./plugins/projet-plus/web/edition');
@@ -110,6 +117,7 @@ def tester(root, reprise):
         enregistre = api(pp + "/enregistrer", corps)
         assert enregistre["index"]["ok"] and enregistre["hash"] == corps["hash"], enregistre
         assert fichier.read_bytes() == contenu
+        assert ressources + decisions in contenu
         return corps
 
     ligne = lire()["jalons"][0]["taches"][0]["ligne"]
@@ -118,6 +126,16 @@ def tester(root, reprise):
     apres = fichier.read_bytes()
     api(pp + "/enregistrer", perime, 409)
     assert fichier.read_bytes() == apres
+
+    modifier(dict(type="tache", ligne=None, jalon=None, texte="Lire la notice"))
+    assert b"- [ ] Lire la notice\n\n" + ressources in fichier.read_bytes()
+    p = lire()
+    assert len(p["taches"]) == 2
+    modifier(dict(type="tache", ligne=p["taches"][1]["ligne"], jalon=p["jalons"][0]["ligne"],
+                  texte="Lire la notice"))
+    p = lire()
+    assert len(p["taches"]) == 1 and p["jalons"][0]["taches"][-1]["texte"] == "Lire la notice"
+    apres = fichier.read_bytes()
 
     modifier(dict(type="statut", statut="abandonne", motif="Fin de la séance"))
     archive = lire()

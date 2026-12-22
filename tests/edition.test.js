@@ -247,3 +247,50 @@ test('gabarit avec exemples laissés en place, détection des sections sans acce
   assert.ok(r.endsWith('## Taches à faire\n- [ ] Test\n- [ ] <une tâche>\n'));
   assert.equal(r.match(/## T/g).length,1);
 });
+
+const ressources = [
+  '### Outils et ressources', '', '- Un outil', '- [Notice](notice.md) · à consulter',
+  '#### Pour aller plus loin', '* [Exemple](https://example.org/)', '+ Conseils', '  - Détails', '- [X](x.md)', ''
+].join('\n');
+
+test('conserver les listes documentaires après les tâches, en LF et CRLF', () => {
+  for (const sep of ['\n', '\r\n']) {
+    const avecRessources = s => s.replace('## Décisions', ressources + '\n## Décisions').replaceAll('\n', sep);
+    const original = avecRessources(texte);
+    const ops = [
+      { type: 'cocher', ligne: 17, fait: true },
+      { type: 'tache', ligne: 17, jalon: null, texte: 'Relire la notice' },
+      { type: 'tache', ligne: null, jalon: null, texte: 'Ajouter une photo' },
+      { type: 'tache', ligne: 17, jalon: 13, texte: 'Annoncer' },
+      { type: 'tache', ligne: 12, jalon: null, texte: 'Corriger' },
+      { type: 'ordre', ligne: 17, sens: -1 }
+    ];
+    for (const op of ops) {
+      assert.equal(appliquer(original, projet, op, jour), avecRessources(modifier(op)));
+    }
+    const ouvertes = { ...projet, taches: projet.taches.map(t => ({ ...t, fait: false })) };
+    const priorite = { type: 'priorite', ligne: 17, rang: 1 };
+    const base = texte.replace('[X]', '[ ]');
+    assert.equal(appliquer(avecRessources(base), ouvertes, priorite, jour),
+      avecRessources(appliquer(base, ouvertes, priorite, jour)));
+  }
+});
+
+test('insérer la première tâche avant les ressources, sans saut final', () => {
+  const contenu = '---\ntype: projet\n---\n## Tâches\n\n' + ressources.trimEnd();
+  const p = { slug: 'documentation', jalons: [], taches: [] };
+  const op = { type: 'tache', ligne: null, jalon: null, texte: 'Préparer' };
+  const ajoute = appliquer(contenu, p, op, jour);
+  assert.ok(ajoute.endsWith('## Tâches\n- [ ] Préparer\n\n' + ressources.trimEnd()));
+});
+
+test('refuser les cases inconnues et les listes ambiguës en dehors des ressources finales', () => {
+  const apres = suite => texte.replace('## Décisions', suite + '\n## Décisions');
+  for (const ligne of ['- [ ] Oubli', '* [x] Fait', '+ [X] Fait', '  - [ ] Oubli', '-   [ ] Oubli']) {
+    assert.throws(() => verifierProjet(apres(ressources + ligne), projet), /Recharge/);
+  }
+  for (const suite of ['- Liste sans titre', '###Sans espace\n- Liste', '####### Titre\n- Liste']) {
+    assert.throws(() => verifierProjet(apres(suite), projet), /Recharge/);
+  }
+  assert.throws(() => verifierProjet(texte.replace('## Tâches', ressources + '## Tâches'), projet), /Recharge/);
+});

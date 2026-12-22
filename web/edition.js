@@ -110,12 +110,18 @@
     indexer(libres, groupes.get(null));
     // Un ajout dans une autre fenêtre pourrait faire rattacher une tâche au mauvais jalon.
     for (const s of [jalons, libres]) {
+      let documentation = false;
       for (let n = s.debut + 1; n < s.limite; n++) {
+        // Après la dernière tâche, une sous-section peut contenir des listes
+        // libres. Dans Jalons, Interface interprète aussi ces puces comme des jalons.
+        if (s === libres && n > s.dernier && /^#{3,6}[ \t]+\S/.test(lignes[n])) documentation = true;
         if (taches.has(n)) {
           n += bloc(lignes, n).length - 1;
           continue;
         }
-        if (/^\s*[-+*]\s/.test(lignes[n])) {
+        const puce = /^\s*[-+*]\s+/.exec(lignes[n]);
+        if (puce) {
+          if (documentation && !/^\[[ xX]\](?!\()/.test(lignes[n].slice(puce[0].length))) continue;
           // Les exemples restés dans le gabarit ne sont pas des tâches.
           verifier(groupes.has(n) || /^- \[[ xX]\] <[^>]+>\s*$/.test(lignes[n]));
         }
