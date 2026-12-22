@@ -133,7 +133,16 @@ def verrou(root, stack):
         raise ValueError("Une autre opération Projets+ est en cours.")
 
 
-def verifier_instance(root):
+def verifier_propositions(dossier):
+    proprietaire(dossier, True)
+    for chemin in dossier.iterdir():
+        proprietaire(chemin, True)
+        st = chemin.lstat()
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            raise ValueError(f"Registre de propositions inattendu pour {chemin}")
+
+
+def verifier_instance(root, smarty=False):
     etat = root / ".git/projets-plus"
     activation = etat / "activation.json"
     registre = etat / "verrous/verrous.json"
@@ -141,9 +150,11 @@ def verifier_instance(root):
         proprietaire(chemin)
     for chemin in (etat, activation, registre.parent, registre):
         proprietaire(chemin, True)
+    if smarty:
+        verifier_propositions(etat / "smarty")
     st = root.stat()
     return dict(uid=UID, identite=f"{st.st_dev}:{st.st_ino}")
 
 
 if __name__ == "__main__":
-    print(json.dumps(verifier_instance(Path(sys.argv[1]))))
+    print(json.dumps(verifier_instance(Path(sys.argv[1]), sys.argv[2:] == ["--smarty"])))

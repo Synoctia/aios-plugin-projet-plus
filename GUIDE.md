@@ -2,7 +2,7 @@
 
 À l’installation, les projets existants sont en lecture seule. Après déverrouillage, chaque fiche compatible `projets/<identifiant>.md` peut être modifiée depuis Projets+. Un projet créé avec le gabarit d’AIOS apparaît après **Relire**. Son identifiant se compose de lettres minuscules sans accent, de chiffres et de tirets entre les mots. Projets officiel reste accessible depuis le menu SM4RT.
 
-Ce pilote Synoctia cible GNU/Linux et Windows 11 natif sur NTFS, le contrat SMART AIOS 1 et Interface 1.2.1, avec Projets 2.1.0 et Pont 1.0.3. Il utilise le serveur Node d’Interface. Toutes les fonctions de gestion de projet sont disponibles sous Windows. L’assistant facultatif Smarty est réservé à Linux.
+Ce pilote Synoctia cible GNU/Linux et Windows 11 natif sur NTFS, le contrat SMART AIOS 1 et Interface 1.2.1, avec Projets 2.1.0 et Pont 1.0.3. Il utilise le serveur Node d’Interface. Toutes les fonctions de gestion de projet sont disponibles sans Smarty.
 
 ## Découvrir Projets+ en cinq minutes
 
@@ -89,7 +89,9 @@ Survole l’icône d’information près des agents ou sélectionne-la au clavie
 
 À chaque ouverture, Smarty vérifie localement les agents configurés et leur connexion. Seuls les agents disponibles sont sélectionnables. Si les deux sont disponibles, Smarty reprend le dernier choix dans la page, ou Codex à la première ouverture. Chaque brouillon reste associé à son agent. Le quota est contrôlé à l’envoi.
 
-Si aucun agent n’est disponible, vérifie l’installation et la connexion de Codex ou Claude Code, puis clique sur **Actualiser**. Les autres fonctions de Projets+ restent accessibles.
+Sous Windows, Smarty utilise l’exécutable natif de Codex dans un environnement isolé par AppContainer, sans élévation. Claude Code reste indisponible sur ce système tant que son quota ne peut pas être contrôlé.
+
+Si aucun agent n’est disponible, vérifie l’installation et la connexion de Codex ou, sous Linux, de Claude Code, puis clique sur **Actualiser**. Les autres fonctions de Projets+ restent accessibles.
 
 ## Reprendre une modification avec Smarty
 

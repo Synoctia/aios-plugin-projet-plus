@@ -1,6 +1,9 @@
-"""Contrôle du paquet après la réécriture de VERSION par le socle."""
+"""Contrôles du catalogue, de l’activation et des registres privés de Smarty."""
+import json
+import os
 from pathlib import Path
 import runpy
+import subprocess
 import tempfile
 import unittest
 
@@ -9,6 +12,72 @@ nom = outil["PP"]
 
 
 class Catalogue(unittest.TestCase):
+    def test_versions_windows(self):
+        pp, sm = nom, outil["SM"]
+        verifier = outil["verifier_duo_windows"]
+        duo = {n: {"VERSION": (outil["ENTREES"][n]["version"] + "\n").encode()} for n in (pp, sm)}
+        verifier(duo)
+        verifier({pp: {"VERSION": b"0.17.1\n"}})
+        for plugin, ancien in ((pp, b"0.17.1\n"), (sm, b"0.9.0\n")):
+            with self.assertRaisesRegex(ValueError, "incompatibles"):
+                verifier({**duo, plugin: {"VERSION": ancien}})
+        self.assertEqual(outil["version_catalogue"](sm, duo[sm]["VERSION"].strip() + b"\r\n"),
+                         duo[sm]["VERSION"])
+
+    def test_autorisation_smarty(self):
+        # La même requête est rejouée après retrait de Smarty et changement
+        # d'ACL, sans redémarrage du serveur ni modification des fiches.
+        with tempfile.TemporaryDirectory() as dossier:
+            root = Path(dossier).resolve()
+            (root / ".git").mkdir()
+            etat = root / outil["PRIVE"]
+            if outil["WINDOWS"]:
+                win = outil["win"]
+                win.creer_prive(etat)
+                uid = win.UID
+            else:
+                etat.mkdir(mode=0o700)
+                uid = os.getuid()
+            (etat / "verrous").mkdir(mode=0o700)
+            (etat / "verrous/verrous.json").write_bytes(b'{"version":1,"projets":[]}')
+            (etat / "smarty").mkdir(mode=0o700)
+            registre = etat / "smarty/propositions.json"
+            registre.write_bytes(b"{}")
+            st = root.stat()
+            cfg = dict(format=1, racine=str(root), uid=uid, identite=f"{st.st_dev}:{st.st_ino}",
+                       port=51003, smarty=True)
+            activation = etat / "activation.json"
+            activation.write_text(json.dumps(cfg), encoding="utf-8")
+            if not outil["WINDOWS"]:
+                activation.chmod(0o600)
+
+            def verifier(autorise):
+                code = """
+                const {autorisee}=require('./lib/instance');
+                const req={socket:{localPort:51003},headers:{host:'localhost:51003'}};
+                const oui=flag=>autorisee(process.argv[1],req,flag);
+                console.log(JSON.stringify([oui(false),oui(true)]));
+                """
+                data = subprocess.check_output(["node", "-e", code, root], cwd=outil["BASE"], timeout=25)
+                self.assertEqual(json.loads(data), [True, autorise])
+
+            verifier(True)
+            if outil["WINDOWS"]:
+                lien = root / "autre.json"
+                os.link(registre, lien)
+                verifier(False)
+                lien.unlink()
+                for cible in (registre, registre.parent):
+                    subprocess.run(["icacls", cible, "/grant", "*S-1-1-0:(R)"],
+                                   check=True, stdout=subprocess.DEVNULL)
+                    verifier(False)
+                    subprocess.run(["icacls", cible, "/remove:g", "*S-1-1-0"],
+                                   check=True, stdout=subprocess.DEVNULL)
+                    verifier(True)
+            cfg["smarty"] = False
+            activation.write_text(json.dumps(cfg), encoding="utf-8")
+            verifier(False)
+
     def test_version_socle(self):
         attendu = outil["paquet"](nom)
         version = attendu["VERSION"].removesuffix(b"\n")

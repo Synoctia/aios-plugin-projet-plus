@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.18.0 · 22 décembre 2026
+
+- Activation facultative de Smarty 0.10.0 sur Windows 11 avec Codex natif. Claude Code reste réservé à Linux.
+- Contrôle des droits NTFS du dossier privé de Smarty et de ses registres. Les restaurations incompatibles sous Windows sont refusées avant écriture.
+
 ## 0.17.1 · 22 décembre 2026
 
 - Sous Windows, l’activation accepte la fin de ligne CRLF que le catalogue du socle écrit dans `VERSION`. Tous les autres fichiers restent vérifiés octet par octet.

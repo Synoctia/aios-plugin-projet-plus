@@ -16,12 +16,11 @@ const {instance,autorisee}=require('./lib/instance');
 // Smarty est facultatif. Vérifier ses fichiers à chaque lecture permet de
 // détecter un retrait ou un ajout avec « Relire », sans charger le plugin.
 function smartyInstalle(root){
-  if(process.platform==="win32")return false;
   try{
-    return instance(root).smarty&&['PLUGIN.md','routes.js'].every(nom=>{
+    return ['PLUGIN.md','routes.js'].every(nom=>{
       const fichier=path.join(root,'plugins','smarty',nom);
       return fs.realpathSync.native(fichier)===fichier && fs.statSync(fichier).isFile();
-    });
+    })&&instance(root,true).smarty;
   }catch{return false;}
 }
 function acces(espace,fiche,projet){

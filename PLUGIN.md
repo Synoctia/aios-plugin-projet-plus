@@ -22,7 +22,7 @@ Sous Windows, utilise PowerShell dans la racine de l’AIOS.
 ```powershell
 $racine = (Get-Location).Path
 $travail = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-git clone --depth 1 --branch v0.17.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
+git clone --depth 1 --branch v0.18.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
 $outil = Join-Path $travail "installer.py"
 python -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -32,7 +32,7 @@ Sous Linux, utilise Bash.
 ```bash
 racine="$PWD"
 travail="$(mktemp -d)"
-git clone --depth 1 --branch v0.17.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
+git clone --depth 1 --branch v0.18.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
 outil="$travail/projet-plus/installer.py"
 python3 -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -47,9 +47,24 @@ python3 -I -B "$outil" verifier --root "$racine"
 python3 systeme/scripts/plugins.py liste
 ```
 
-4. Vérifie que `projet-plus` apparaît une seule fois en version 0.17.1. Relance Interface. Ouvre Projets+ et vérifie la lecture seule initiale des fiches existantes. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
+4. Vérifie que `projet-plus` apparaît une seule fois en version 0.18.0. Relance Interface. Ouvre Projets+ et vérifie la lecture seule initiale des fiches existantes. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
 
 L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. Il refuse les dépôts inattendus et les doublons. Le téléchargement par le socle seul laisse l’activation à faire. Les empreintes vérifient la copie des fichiers. Utilise toujours le dépôt Synoctia attendu.
+
+## Smarty sur demande
+
+L’accès au dépôt privé de Smarty est nécessaire. Sous Windows 11 sur NTFS, utilise Python 3.10+ et le compte propriétaire sans élévation. Smarty utilise Codex natif avec l’isolation AppContainer. Claude Code reste indisponible sous Windows tant que le contrôle du quota manque.
+
+Après le diagnostic et l’arrêt d’Interface, utilise un clone autorisé du tag `v0.10.0` dans un dossier temporaire distinct de Projets+. Pour une installation commune, remplace `maj` par `installer`. Arrête la procédure dès la première erreur.
+
+```powershell
+$smarty = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+git clone --depth 1 --branch v0.10.0 https://github.com/Synoctia/aios-plugin-smarty.git "$smarty"
+python -I -B "$outil" maj --avec-smarty --source-smarty "$smarty" --root "$racine"
+python -I -B "$outil" verifier --root "$racine"
+```
+
+Avec un accès Git SSH autorisé, `--avec-smarty` seul récupère ce tag. Vérifie les deux versions dans `plugins.py liste`, puis redémarre Interface et ouvre le dialogue sans envoyer de message. N’inscris aucun jeton dans le catalogue ou la commande.
 
 ## Exemple facultatif
 
@@ -59,7 +74,7 @@ Après redémarrage, uniquement sur demande, lance `python3 -I -B "$outil" exemp
 
 Utilise une copie temporaire de l’installateur publiée avec la version cible. Arrête Interface avant toute modification. Reprends les contrôles ci-dessus et redémarre Interface ensuite. Évite une mise à jour globale par `plugins.py maj` qui remplacerait le code sans synchroniser l’activation. Cible les autres plugins individuellement.
 
-- **Mise à jour**. Utilise `maj`. Sous Linux uniquement, pour ajouter ou mettre à jour Smarty, ajoute `--avec-smarty` avec un accès Git SSH au dépôt privé. Depuis l’ancien kit avec Smarty, mets à jour les deux ensemble.
+- **Mise à jour**. Utilise `maj`. Si Smarty est déjà installé, mets les deux plugins à jour ensemble avec [la procédure dédiée](#smarty-sur-demande).
 - **Restauration**. Utilise `restaurer --sauvegarde NOM` avec le nom du dossier affiché avant l’opération à annuler. Cette commande remet le code des plugins sauvegardés et adapte le catalogue. Elle conserve les fiches, verrous et propositions courants.
 - **Retrait**. Utilise `retirer --smarty-seul` pour garder Projets+ ou `retirer` pour enlever les deux et le lien de la skill. Les entrées ajoutées automatiquement sont retirées, celles fournies manuellement sont rétablies. Contrôle le résultat avec `python3 systeme/scripts/plugins.py liste` après un retrait complet.
 

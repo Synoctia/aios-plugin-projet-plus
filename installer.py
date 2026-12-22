@@ -1,4 +1,4 @@
-"""Projets+ pour Linux et Windows natif. Smarty facultatif sous Linux. Toujours indiquer la racine AIOS explicitement."""
+"""Projets+ et Smarty facultatif pour Linux et Windows natif. Toujours indiquer la racine AIOS explicitement."""
 import argparse
 from contextlib import ExitStack
 import datetime
@@ -64,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "104 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.17.1",
+        "version": "0.18.0",
         "signes": [],
         "requiert": [
             "interface"
@@ -74,9 +74,9 @@ ENTREES = {
         "nom": "smarty",
         "titre": "Smarty",
         "description": "Discuter d’un projet et examiner les modifications proposées par un agent.",
-        "poids": "19 Ko",
+        "poids": "26 Ko",
         "depot": "Synoctia/aios-plugin-smarty",
-        "version": "0.9.0",
+        "version": "0.10.0",
         "signes": [],
         "requiert": [
             "interface",
@@ -86,10 +86,10 @@ ENTREES = {
 }
 
 
-def version_catalogue(data):
+def version_catalogue(nom, data):
     # plugins.py réécrit VERSION en mode texte après extraction de l’archive.
     # N’accepter que la version publiée suivie d’une seule fin de ligne CRLF.
-    version = ENTREES[PP]["version"].encode("ascii")
+    version = ENTREES[nom]["version"].encode("ascii")
     return version + b"\n" if data == version + b"\r\n" else data
 
 
@@ -106,8 +106,8 @@ def paquet(nom, base=BASE):
                not any(not part or part.startswith(".") or part == "data" for part in cle.split("/")),
                "Chemin inattendu dans le manifeste")
         data = direct(base / cle).read_bytes()
-        if nom == PP and cle == "VERSION":
-            data = version_catalogue(data)
+        if cle == "VERSION":
+            data = version_catalogue(nom, data)
         exiger(empreinte(data) == digest, f"Fichier altéré {nom}/{cle}")
         fichiers[cle] = data
     exiger(fichiers["VERSION"].decode().strip() == ENTREES[nom]["version"] and
@@ -229,6 +229,16 @@ def lien_valide(lien, root):
     return lien.is_symlink() and os.readlink(lien) == LIEN
 
 
+def verifier_duo_windows(plugins):
+    # Une restauration contourne la sélection des tags. Elle ne doit jamais
+    # réactiver sous Windows un lanceur conçu uniquement pour Bubblewrap.
+    if SM in plugins:
+        for nom in (PP, SM):
+            version = plugins.get(nom, {}).get("VERSION", b"").strip()
+            exiger(version == ENTREES[nom]["version"].encode("ascii"),
+                   "Versions de Projets+ et Smarty incompatibles sous Windows. Mets à jour les deux plugins.")
+
+
 def installation(root, cfg):
     etat = root / PRIVE
     if os.path.lexists(etat):
@@ -237,18 +247,24 @@ def installation(root, cfg):
         for nom in ("verrous", "smarty", "sauvegardes"):
             if os.path.lexists(etat / nom):
                 direct(etat / nom, True)
+                if WINDOWS:
+                    verifier_prive(etat / nom)
+        if WINDOWS and (etat / SM).exists():
+            win.verifier_propositions(etat / SM)
     activation = etat / "activation.json"
     plugins = {nom: inventaire(root / "plugins" / nom) for nom in (PP, SM)
                if os.path.lexists(root / "plugins" / nom)}
     lien = root / "skills/creer-projet"
     if not os.path.lexists(activation):
         if PP in plugins and "VERSION" in plugins[PP]:
-            plugins[PP]["VERSION"] = version_catalogue(plugins[PP]["VERSION"])
+            plugins[PP]["VERSION"] = version_catalogue(PP, plugins[PP]["VERSION"])
         exiger(not plugins or plugins == {PP: paquet(PP)}, "Plugin existant non géré. Aucun remplacement automatique.")
         exiger(not os.path.lexists(lien), "Skill creer-projet déjà occupée")
         return plugins, {}
     if WINDOWS:
         win.verifier_instance(root)
+        verifier_duo_windows(plugins)
+        exiger(SM not in plugins or (etat / SM).is_dir(), "Dossier de propositions absent")
     verrous = charger(etat / "verrous/verrous.json")
     exiger(verrous.get("version") == 1 and isinstance(verrous.get("projets"), list), "Registre de verrous invalide")
     meta = charger(activation)
@@ -323,6 +339,8 @@ def remplacer(path, data):
 
 
 def appliquer(root, cfg, courants, nouveaux, meta, data):
+    if WINDOWS:
+        verifier_duo_windows(nouveaux)
     cat = root / CAT
     rendu, origines = preparer_catalogue(data, meta, nouveaux)
     verifier_catalogue(rendu, nouveaux)
@@ -353,6 +371,8 @@ def appliquer(root, cfg, courants, nouveaux, meta, data):
         # conservés pendant les mises à jour. Aucun Markdown de projet n'est écrit.
         verrous = etat / "verrous"
         verrous.mkdir(exist_ok=True)
+        if WINDOWS and SM in nouveaux and not (etat / SM).exists():
+            win.creer_prive(etat / SM)
         fichier = verrous / "verrous.json"
         if nouveaux and not meta:
             slugs = sorted(p.stem for p in (root / "projets").glob("*.md")
@@ -428,7 +448,6 @@ def main():
     exiger(not args.smarty_seul or action == "retirer", "Option --smarty-seul incompatible")
     exiger(not args.sauvegarde or action == "restaurer", "Option --sauvegarde incompatible")
     exiger(not args.domaine or action == "exemple", "Option --domaine incompatible")
-    exiger(not (WINDOWS and args.avec_smarty), "Smarty nécessite encore Linux. Installe Projets+ seul sous Windows.")
     root = args.root.expanduser().absolute()
     cfg = cible(root)
     with ExitStack() as stack:
@@ -450,7 +469,7 @@ def main():
                 paquet(PP)
                 print("Installation active" if meta else "Activation requise")
                 if WINDOWS:
-                    print("Projets+ vérifié. Smarty reste indisponible sous Windows.")
+                    print("Projets+ vérifié sur NTFS. Smarty vérifie les agents à l’ouverture du dialogue.")
                 else:
                     print("Paquets vérifiés. Bubblewrap", "présent" if os.access("/usr/bin/bwrap", os.X_OK) else "absent, Smarty indisponible")
                 if meta and meta["port"] != cfg["port"]:
@@ -485,7 +504,6 @@ def main():
                 version = courants[nom]["VERSION"].decode().strip()
                 exiger(tuple(map(int, version.split("."))) <= tuple(map(int, ENTREES[nom]["version"].split("."))),
                        "Version plus récente déjà installée. Utiliser restaurer pour un retour arrière.")
-        exiger(not (WINDOWS and SM in nouveaux), "Smarty nécessite Linux.")
         # Réserver les ports jusqu’à la fin. Aucune écoute ni requête réseau.
         for port in {cfg["port"], meta.get("port", cfg["port"])}:
             controle = stack.enter_context(socket.socket())
