@@ -19,7 +19,7 @@ async function main(){
   if(!['domaines','apercu','creer'].includes(commande)||reste.length||
     (commande==='creer'?!/^[a-f0-9]{64}$/.test(empreinte||''):empreinte!==undefined))
     throw Error('Commande attendue : domaines, apercu ou creer EMPREINTE.');
-  if(process.cwd()!==root)throw Error('Lance la commande depuis la racine de cet AIOS.');
+  if(fs.realpathSync.native(process.cwd())!==root)throw Error('Lance la commande depuis la racine de cet AIOS.');
   const {port}=require('../../../lib/instance').instance(root);
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Port local invalide.');
   const origin='http://127.0.0.1:'+port;
@@ -32,7 +32,7 @@ async function main(){
     return {domaines};
   }
   let plan;
-  try{plan=JSON.parse(fs.readFileSync(0,'utf8'));}catch{throw Error('Plan JSON invalide.');}
+  try{plan=JSON.parse(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,''));}catch{throw Error('Plan JSON invalide.');}
   if(!plan||typeof plan!=='object'||Array.isArray(plan))throw Error('Objet JSON attendu.');
   plan={resume:'',echeance:'',jalons:[],taches:[],...plan};
   if(commande==='apercu')return service(origin,base+'/preparer',plan);

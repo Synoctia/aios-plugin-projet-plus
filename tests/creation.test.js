@@ -4,11 +4,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
-const {domaines,publier}=require('../lib/creation');
+const {domaines,publier,preparer,disponible}=require('../lib/creation');
 const routes=require('../routes');
 
 function espace(t){
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'projet-plus-test-'));
+  const root=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'projet-plus-test-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   fs.mkdirSync(path.join(root,'projets'));
   return {root,projets:new Map()};
@@ -34,7 +34,13 @@ test('Un titre déjà utilisé par une archive au nom court reste réservé',t=>
 });
 test('Aucune écriture indirecte ou hors du dossier des projets',t=>{
   const e=espace(t),cible=path.join(e.root,'externe');
-  fs.symlinkSync(cible,path.join(e.root,'projets/lien.md'));
+  const lien=path.join(e.root,'projets/lien.md');
+  if(process.platform==='win32'){
+    const vide=path.join(e.root,'vide');
+    fs.mkdirSync(vide);
+    fs.symlinkSync(vide,lien,'junction');
+  }
+  else fs.symlinkSync(cible,lien);
   assert.throws(()=>publier(e,{slug:'lien',content:'test'}),{status:409});
   assert.throws(()=>publier(e,{slug:'../externe',content:'test'}),{status:403});
   assert.equal(fs.existsSync(cible),false);
@@ -47,4 +53,22 @@ test('La création est indisponible hors du laboratoire même en accès local',a
     origin:'http://localhost:50002','content-type':'application/json'}};
   await assert.rejects(routes({outils}).post.creer({},{req}),{status:403});
   assert.deepEqual(fs.readdirSync(path.join(root,'projets')),[]);
+});
+test('Une jonction du dossier projets ne redirige aucune écriture',t=>{
+  const e=espace(t),dossier=path.join(e.root,'projets'),cible=path.join(e.root,'à côté');
+  fs.renameSync(dossier,cible);
+  fs.symlinkSync(cible,dossier,process.platform==='win32'?'junction':'dir');
+  assert.throws(()=>disponible(e,'test'),{status:403});
+  assert.throws(()=>publier(e,{slug:'test',content:'test'}),{status:403});
+  assert.deepEqual(fs.readdirSync(cible),[]);
+});
+test('Les nouveaux projets évitent les noms de périphériques Windows, même après normalisation',t=>{
+  const e=espace(t);
+  for(const titre of ['CON','Prn','Âux','Nul','COM1','lpt9','COM²']){
+    const q={titre,domaine:'operations',resume:'',echeance:'',premiere:'Commencer'};
+    assert.throws(()=>preparer(q,{}),{status:422,message:/réservé sous Windows/});
+  }
+  assert.throws(()=>publier(e,{slug:'aux',content:'test'}),{status:403});
+  publier(e,{slug:'aux-arts',content:'test'});
+  assert.deepEqual(fs.readdirSync(path.join(e.root,'projets')),['aux-arts.md']);
 });

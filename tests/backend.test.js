@@ -43,7 +43,7 @@ function espace() {
       if (args.includes('rev-parse')) return '\ntrue\n';
       if (args.includes('status')) return ' M ' + annexe + '\0';
       if (args.includes('log')) return '\x1e' + 'a'.repeat(40) +
-        '\0' + '2026-12-11T10:00:00+01:00\0Camille\0Décision\0\0\n' + annexe + '\0';
+        '\0' + '2026-12-11T10:00:00+01:00\0Camille\0Décision\0\0\r\n' + annexe + '\0';
     }
   };
   return { get: routes({ outils }).get, outils, contenu, files, projet, commandes, lectures };
@@ -86,7 +86,7 @@ test('seuls les documents métier inventoriés et autorisés sont prévisualisé
   projet.livrables = [];
   projet.sources = ['../systeme/interface/config.md', '../savoir/.cache.md', '../../' + annexe,
     '../%2E%2E/' + annexe, '/lab/file.md', 'javascript:alert(1)', 'https://u:p@exemple.invalid',
-    'file:///etc/hosts', '%zz'].map(cible => ({ cible }));
+    'file:///etc/hosts', 'C:/projets/test.md', '\\\\serveur\\partage\\test.md', '../savoir/doc.md%3Aflux', '%zz'].map(cible => ({ cible }));
   const d = await get.lire(query, GET);
   assert.ok(d.sources.every(s => !s.disponible && !s.apercu && !s.url));
   assert.deepEqual(lectures, [rel]);

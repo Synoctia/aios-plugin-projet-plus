@@ -1,0 +1,139 @@
+"""Tester une instance jetable de Projets+ démarrée dans TEMP/aios-client-…/AIOS.
+
+La fiche atelier-photo doit exister avant activation. Cette recette crée
+essai-equipe via la skill et la laisse verrouillée pour tester un redémarrage.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+from urllib.error import HTTPError
+from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
+
+
+class SansRedirection(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def tester(root, reprise):
+    if not __debug__:
+        raise SystemExit("Exécuter sans optimisation Python.")
+    root = root.resolve(strict=True)
+    temp = Path(tempfile.gettempdir()).resolve()
+    if not any(p.is_relative_to(temp) and p.name.startswith("aios-client-") for p in root.parents):
+        raise SystemExit("La recette exige un laboratoire temporaire aios-client-*.")
+    port = json.loads((root / "systeme/interface/os-config.json").read_text(encoding="utf-8-sig"))["port"]
+    assert type(port) is int and 1024 <= port <= 65535
+    origine = f"http://127.0.0.1:{port}"
+    http = build_opener(ProxyHandler({}), SansRedirection())
+
+    def api(route, corps=None, attendu=200):
+        requete = Request(origine + route, data=json.dumps(corps).encode() if corps is not None else None,
+                          headers={"Origin": origine, "Content-Type": "application/json"})
+        try:
+            reponse = http.open(requete, timeout=40)
+        except HTTPError as exc:
+            reponse = exc
+        with reponse:
+            contenu = reponse.read()
+            assert reponse.status == attendu, (route, reponse.status, contenu[:300])
+            return json.loads(contenu)
+
+    assert Path(api("/api/health")["kit"]).resolve(strict=True) == root / "plugins/interface"
+    pp = "/local/projet-plus"
+    slug = "essai-equipe"
+    temoin = root / "projets/atelier-photo.md"
+    initial = temoin.read_bytes()
+    fichier = root / f"projets/{slug}.md"
+    registre = root / ".git/projets-plus/verrous/verrous.json"
+
+    def lire(nom=slug):
+        projet = api(pp + "/lire?slug=" + nom)
+        assert projet["slug"] == nom and projet["smarty"] is False
+        assert projet.get("edition"), projet["avertissements"]
+        return projet
+
+    def version(projet):
+        return dict(slug=projet["slug"], base=projet["edition"]["hash"])
+
+    def bloquee(nom):
+        projet = lire(nom)
+        assert projet["verrouille"]
+        api(pp + "/enregistrer", dict(**version(projet), op={"type": "synchroniser"}), 423)
+
+    def persistance():
+        bloquee(slug)
+        assert slug in json.loads(registre.read_bytes())["projets"]
+        assert lire()["edition"]["content"].encode() == fichier.read_bytes()
+        assert temoin.read_bytes() == initial
+
+    bloquee("atelier-photo")
+    if reprise:
+        persistance()
+        print("Verrous et relecture après redémarrage OK")
+        return
+
+    def node(args, donnees=None):
+        p = subprocess.run(["node", *args], cwd=root, input=json.dumps(donnees).encode(),
+                           capture_output=True, timeout=60)
+        assert p.returncode == 0, p.stderr.decode("utf-8", "replace")[:500]
+        return json.loads(p.stdout)
+
+    skill = "skills/creer-projet/scripts/projet.js"
+    assert "operations" in node([skill, "domaines"])["domaines"]
+    plan = dict(titre="Essai équipe", domaine="operations", taches=["Préparer le matériel"],
+                jalons=[dict(nom="Séance", date="", taches=["Réserver la salle"])])
+    apercu = node([skill, "apercu"], plan)
+    assert apercu["slug"] == slug and not fichier.exists()
+    creation = node([skill, "creer", apercu["empreinte"]], plan)
+    assert creation["slug"] == slug and creation["indexe"], creation
+    assert hashlib.sha256(fichier.read_bytes()).hexdigest() == apercu["empreinte"]
+    assert slug in {p["slug"] for p in api(pp)["projets"]}
+    assert not lire()["verrouille"]
+
+    # Calculer l'aperçu avec la même fonction que le navigateur.
+    calcul = """
+    const {appliquer} = require('./plugins/projet-plus/web/edition');
+    const {p, op, date} = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+    process.stdout.write(JSON.stringify(appliquer(p.edition.content, p, op, date)));
+    """
+
+    def modifier(op):
+        p = lire()
+        jour = datetime.date.today().isoformat()
+        contenu = node(["-e", calcul], dict(p=p, op=op, date=jour)).encode()
+        corps = dict(**version(p), op=op, date=jour, hash=hashlib.sha1(contenu).hexdigest())
+        enregistre = api(pp + "/enregistrer", corps)
+        assert enregistre["index"]["ok"] and enregistre["hash"] == corps["hash"], enregistre
+        assert fichier.read_bytes() == contenu
+        return corps
+
+    ligne = lire()["jalons"][0]["taches"][0]["ligne"]
+    perime = modifier(dict(type="cocher", ligne=ligne, fait=True))
+    assert lire()["prochaine"] == plan["taches"][0]
+    apres = fichier.read_bytes()
+    api(pp + "/enregistrer", perime, 409)
+    assert fichier.read_bytes() == apres
+
+    modifier(dict(type="statut", statut="abandonne", motif="Fin de la séance"))
+    archive = lire()
+    assert archive["archive"] and archive["statut"] == "abandonne"
+    api(pp + "/enregistrer", dict(**version(archive), op={"type": "synchroniser"}), 423)
+    modifier(dict(type="statut", statut="actif"))
+    assert not lire()["archive"] and fichier.read_bytes() == apres
+
+    api(pp + "/mode", dict(**version(lire()), verrouille=True))
+    persistance()
+    print("Skill, index, tâche, conflit, archivage, restauration, verrous et absence de Smarty OK")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--reprise", action="store_true", help="Relire après redémarrage sans nouvelle création")
+    args = parser.parse_args()
+    tester(args.root, args.reprise)

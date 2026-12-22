@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 // Interface recharge uniquement routes.js lors d'une livraison locale.
-for(const nom of ['./lib/creation','./lib/livrables','./lib/projets','./web/edition'])delete require.cache[require.resolve(nom)];
+for(const nom of ['./lib/creation','./lib/livrables','./lib/projets','./lib/historique','./web/edition'])delete require.cache[require.resolve(nom)];
 const creation=require('./lib/creation');
 const {carte,enrichir}=require('./lib/livrables');
 const {inventaire,detail,estArchive}=require('./lib/projets');
@@ -16,10 +16,11 @@ const {instance,autorisee}=require('./lib/instance');
 // Smarty est facultatif. Vérifier ses fichiers à chaque lecture permet de
 // détecter un retrait ou un ajout avec « Relire », sans charger le plugin.
 function smartyInstalle(root){
+  if(process.platform==="win32")return false;
   try{
     return instance(root).smarty&&['PLUGIN.md','routes.js'].every(nom=>{
       const fichier=path.join(root,'plugins','smarty',nom);
-      return fs.realpathSync(fichier)===fichier && fs.statSync(fichier).isFile();
+      return fs.realpathSync.native(fichier)===fichier && fs.statSync(fichier).isFile();
     });
   }catch{return false;}
 }
@@ -32,7 +33,7 @@ function acces(espace,fiche,projet){
     const chemin=path.join(espace.root,fiche.p);
     const st=fs.lstatSync(chemin);
     if(!doc.editable||doc.path!==fiche.p||!doc.hash||!st.isFile()||st.nlink!==1||
-       fs.realpathSync(chemin)!==chemin)throw Error();
+       fs.realpathSync.native(chemin)!==chemin)throw Error();
     verifierProjet(doc.content,projet);
     projet.verrouille=verrouille(espace.root,projet.slug);
     projet.edition={hash:doc.hash,content:doc.content};

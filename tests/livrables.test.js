@@ -138,6 +138,7 @@ test('refuser les chemins hors périmètre, cachés, générés et protocoles, s
   for (const p of ['../rapport.html', 'savoir/rapport.html', '/tmp/rapport.html',
     'outbox/sous/rapport.html', 'outbox/.html', 'outbox/.secret.html', 'outbox/index.html',
     'outbox/%2e%2e%2frapport.html', 'outbox/../outbox/rapport.html', 'https://exemple.invalid/a.html',
+    'C:/outbox/rapport.html', '\\\\serveur\\partage\\rapport.html', 'outbox/rapport.html:flux.html',
     'outbox/rapport.svg', 'outbox/rapport.js', 'outbox/rapport.html?x', 'outbox/rapport\\autre.html']) {
     ctx.espace.fichiers.set(p, { p, s: 10 });
     ctx.h.fichier = p;

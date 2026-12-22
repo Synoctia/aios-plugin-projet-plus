@@ -1,6 +1,6 @@
 # Développer Projets+
 
-La racine correspond au contenu du plugin `plugins/projet-plus`. Le pilote Linux 0.16.0 s’active avec [installer.py](installer.py). Copier le répertoire seul ne crée ni l’activation locale ni le lien de la skill. Smarty reste facultatif.
+La racine correspond au contenu du plugin `plugins/projet-plus`. Le pilote Linux 0.17.0 s’active avec [installer.py](installer.py). Copier le répertoire seul ne crée ni l’activation locale ni le lien de la skill. Smarty reste facultatif.
 
 ## Tests
 

@@ -14,13 +14,13 @@ icone: <path d="M3 4h14M3 10h14M3 16h14"/><circle cx="7" cy="4" r="2"/><circle c
 
 Projets+ fonctionne seul. Conserve le plugin officiel `projets`. Installe Smarty uniquement sur demande.
 
-1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans sudo.
+1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux ou Windows 11 sur NTFS, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans sudo.
 2. Depuis cette racine, récupère la version publiée dans un dossier temporaire. Si le socle vient de télécharger exactement cette version, tu peux utiliser directement `outil="$PWD/plugins/projet-plus/installer.py"` à la place du clonage.
 
 ```bash
 racine="$PWD"
 travail="$(mktemp -d)"
-git clone --depth 1 --branch v0.16.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
+git clone --depth 1 --branch v0.17.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
 outil="$travail/projet-plus/installer.py"
 python3 -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -33,7 +33,7 @@ python3 -I -B "$outil" verifier --root "$racine"
 python3 systeme/scripts/plugins.py liste
 ```
 
-4. Vérifie que `projet-plus` apparaît une seule fois en version 0.16.0. Relance Interface. Ouvre Projets+ et vérifie la lecture seule initiale des fiches existantes. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
+4. Vérifie que `projet-plus` apparaît une seule fois en version 0.17.0. Relance Interface. Ouvre Projets+ et vérifie la lecture seule initiale des fiches existantes. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
 
 L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. Il refuse les dépôts inattendus et les doublons. Le téléchargement par le socle seul laisse l’activation à faire. Les empreintes vérifient la copie des fichiers. Utilise toujours le dépôt Synoctia attendu.
 

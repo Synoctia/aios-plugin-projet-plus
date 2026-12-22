@@ -1,20 +1,28 @@
-"""Pilote Linux de Projets+ et Smarty. Toujours indiquer la racine AIOS explicitement."""
+"""Projets+ pour Linux et Windows natif. Smarty facultatif sous Linux. Toujours indiquer la racine AIOS explicitement."""
 import argparse
 from contextlib import ExitStack
 import datetime
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import socket
 import subprocess
 import sys
 import tempfile
 
 BASE = Path(__file__).resolve().parent
+WINDOWS = sys.platform == "win32"
+if WINDOWS:
+    sys.path.insert(0, str(BASE / "lib"))
+    import windows_native as win
+    sys.path.pop(0)
+else:
+    import fcntl
+
 PP, SM = "projet-plus", "smarty"
 LIEN = "../plugins/projet-plus/skills/creer-projet"
 INDEX = ("skills/_index.md", "outbox/index.html")
@@ -32,7 +40,9 @@ def empreinte(data):
 
 def direct(path, dossier=False):
     st = path.lstat()
-    exiger(path.resolve(strict=True) == path and st.st_uid == os.getuid() and
+    if WINDOWS:
+        win.proprietaire(path)
+    exiger(path.resolve(strict=True) == path and (WINDOWS or st.st_uid == os.getuid()) and
            (path.is_dir() if dossier else path.is_file() and st.st_nlink == 1),
            f"Propriétaire, type ou lien inattendu pour {path}")
     return path
@@ -43,7 +53,7 @@ def texte(path):
 
 
 def charger(path):
-    return json.loads(texte(path))
+    return json.loads(texte(path).removeprefix("\ufeff"))
 
 
 CAT = "plugins/catalogue.json"
@@ -54,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "98 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.16.0",
+        "version": "0.17.0",
         "signes": [],
         "requiert": [
             "interface"
@@ -171,8 +181,13 @@ def signature(plugins):
 
 
 def cible(root):
-    exiger(sys.platform == "linux" and sys.version_info >= (3, 10), "Linux et Python 3.10+ requis")
-    exiger(os.getuid() != 0, "Lancer depuis le compte propriétaire, sans sudo")
+    exiger(sys.platform in ("linux", "win32") and sys.version_info >= (3, 10),
+           "Linux ou Windows avec Python 3.10+ requis")
+    if WINDOWS:
+        exiger(re.fullmatch(r"[a-zA-Z]:", root.drive), "Choisir un dossier local sur NTFS.")
+        exiger(win.UID != "S-1-5-18", "Lancer depuis la session de l’utilisateur.")
+    else:
+        exiger(os.getuid() != 0, "Lancer depuis le compte propriétaire, sans sudo")
     for rel in (".", ".git", "plugins", "projets", "skills", "outbox"):
         direct(root / rel, True)
     direct(root / ".git/HEAD")
@@ -187,14 +202,28 @@ def cible(root):
     version = subprocess.check_output(["node", "--version"], text=True, timeout=5)
     exiger(int(version.lstrip("v").split(".")[0]) >= 18, "Node 18+ requis")
     st = root.stat()
-    return dict(format=1, racine=str(root), uid=os.getuid(), identite=f"{st.st_dev}:{st.st_ino}", port=port)
+    return dict(format=1, racine=str(root), uid=win.UID if WINDOWS else os.getuid(), identite=f"{st.st_dev}:{st.st_ino}", port=port)
+
+
+def verifier_prive(path):
+    if WINDOWS:
+        win.proprietaire(path, True)
+    else:
+        exiger(not path.stat().st_mode & 0o077, f"Permissions trop larges pour {path}")
+
+
+def lien_valide(lien, root):
+    if WINDOWS:
+        return (getattr(lien.lstat(), "st_reparse_tag", 0) == stat.IO_REPARSE_TAG_MOUNT_POINT
+                and lien.resolve(strict=True) == (root / "plugins/projet-plus/skills/creer-projet"))
+    return lien.is_symlink() and os.readlink(lien) == LIEN
 
 
 def installation(root, cfg):
     etat = root / PRIVE
     if os.path.lexists(etat):
         direct(etat, True)
-        exiger(not etat.stat().st_mode & 0o077, "État local non privé")
+        verifier_prive(etat)
         for nom in ("verrous", "smarty", "sauvegardes"):
             if os.path.lexists(etat / nom):
                 direct(etat / nom, True)
@@ -206,15 +235,17 @@ def installation(root, cfg):
         exiger(not plugins or plugins == {PP: paquet(PP)}, "Plugin existant non géré. Aucun remplacement automatique.")
         exiger(not os.path.lexists(lien), "Skill creer-projet déjà occupée")
         return plugins, {}
+    if WINDOWS:
+        win.verifier_instance(root)
     verrous = charger(etat / "verrous/verrous.json")
     exiger(verrous.get("version") == 1 and isinstance(verrous.get("projets"), list), "Registre de verrous invalide")
     meta = charger(activation)
     exiger(all(meta.get(k) == v for k, v in cfg.items() if k != "port"), "Activation d’une autre instance")
     exiger(PP in plugins and meta.get("fichiers") == signature(plugins) and
            meta.get("smarty") == (SM in plugins), "Installation modifiée ou incomplète")
-    exiger(lien.is_symlink() and os.readlink(lien) == LIEN and (lien / "SKILL.md").is_file(),
+    exiger(lien_valide(lien, root) and (lien / "SKILL.md").is_file(),
            "Lien de skill inattendu")
-    exiger(not activation.stat().st_mode & 0o077, "Activation non privée")
+    verifier_prive(activation)
     return plugins, meta
 
 
@@ -270,7 +301,9 @@ print(json.dumps([i['index_skills'](),i['page_outbox']()]))"""
 def remplacer(path, data):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as t:
         if path.exists():
-            os.fchmod(t.fileno(), direct(path).stat().st_mode & 0o777)
+            previous = direct(path)
+            if not WINDOWS:
+                os.fchmod(t.fileno(), previous.stat().st_mode & 0o777)
         t.write(data)
         t.flush()
         os.fsync(t.fileno())
@@ -283,7 +316,10 @@ def appliquer(root, cfg, courants, nouveaux, meta, data):
     verifier_catalogue(rendu, nouveaux)
     etat = root / PRIVE
     if not etat.exists():
-        etat.mkdir(mode=0o700)
+        if WINDOWS:
+            win.creer_prive(etat)
+        else:
+            etat.mkdir(mode=0o700)
     activation = etat / "activation.json"
     lien = root / "skills/creer-projet"
     sauvegarde = sauvegarder(root, courants)
@@ -292,9 +328,15 @@ def appliquer(root, cfg, courants, nouveaux, meta, data):
         deposer(stage, nouveaux)
         if nouveaux:
             (stage / "activation.json").write_text(json.dumps(dict(cfg, smarty=SM in nouveaux,
-                fichiers=signature(nouveaux), avant_catalogue=origines), ensure_ascii=False))
+                fichiers=signature(nouveaux), avant_catalogue=origines), ensure_ascii=False), encoding="utf-8")
             exiger((stage / "activation.json").stat().st_size <= 65536, "Métadonnées d’activation trop longues")
-            (stage / "lien").symlink_to(LIEN)
+            if WINDOWS:
+                # Une jonction de dossier ne requiert ni élévation ni mode développeur.
+                cible_skill = root / "plugins/projet-plus/skills/creer-projet"
+                subprocess.run(["node", "-e", "require('node:fs').symlinkSync(process.argv[1],process.argv[2],'junction')",
+                                str(cible_skill), str(stage / "lien")], check=True, timeout=15)
+            else:
+                (stage / "lien").symlink_to(LIEN)
         # Les fiches préexistantes commencent verrouillées. Leurs droits sont
         # conservés pendant les mises à jour. Aucun Markdown de projet n'est écrit.
         verrous = etat / "verrous"
@@ -302,7 +344,8 @@ def appliquer(root, cfg, courants, nouveaux, meta, data):
         fichier = verrous / "verrous.json"
         if nouveaux and not meta:
             slugs = sorted(p.stem for p in (root / "projets").glob("*.md")
-                           if len(p.stem) <= 180 and re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", p.stem))
+                           if len(p.stem) <= 180 and not (WINDOWS and re.fullmatch(r"con|prn|aux|nul|com[1-9]|lpt[1-9]", p.stem))
+                           and re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", p.stem))
             (stage / "verrous.json").write_text(json.dumps(dict(version=1, projets=slugs)))
         avant = {root / rel: direct(root / rel).read_bytes() if os.path.lexists(root / rel) else None
                  for rel in INDEX}
@@ -373,12 +416,16 @@ def main():
     exiger(not args.smarty_seul or action == "retirer", "Option --smarty-seul incompatible")
     exiger(not args.sauvegarde or action == "restaurer", "Option --sauvegarde incompatible")
     exiger(not args.domaine or action == "exemple", "Option --domaine incompatible")
+    exiger(not (WINDOWS and args.avec_smarty), "Smarty nécessite encore Linux. Installe Projets+ seul sous Windows.")
     root = args.root.expanduser().absolute()
     cfg = cible(root)
     with ExitStack() as stack:
-        fd = os.open(root / ".git", os.O_DIRECTORY)
-        stack.callback(os.close, fd)
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if WINDOWS:
+            win.verrou(root, stack)
+        else:
+            fd = os.open(root / ".git", os.O_DIRECTORY)
+            stack.callback(os.close, fd)
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         courants, meta = installation(root, cfg)
         data = direct(root / CAT).read_bytes()
         catalogue(data)
@@ -390,7 +437,10 @@ def main():
             if action == "diagnostic":
                 paquet(PP)
                 print("Installation active" if meta else "Activation requise")
-                print("Paquets vérifiés. Bubblewrap", "présent" if os.access("/usr/bin/bwrap", os.X_OK) else "absent, Smarty indisponible")
+                if WINDOWS:
+                    print("Projets+ vérifié. Smarty reste indisponible sous Windows.")
+                else:
+                    print("Paquets vérifiés. Bubblewrap", "présent" if os.access("/usr/bin/bwrap", os.X_OK) else "absent, Smarty indisponible")
                 if meta and meta["port"] != cfg["port"]:
                     print("Port modifié. Relancer maj avant usage.")
                 return
@@ -423,10 +473,11 @@ def main():
                 version = courants[nom]["VERSION"].decode().strip()
                 exiger(tuple(map(int, version.split("."))) <= tuple(map(int, ENTREES[nom]["version"].split("."))),
                        "Version plus récente déjà installée. Utiliser restaurer pour un retour arrière.")
+        exiger(not (WINDOWS and SM in nouveaux), "Smarty nécessite Linux.")
         # Réserver les ports jusqu’à la fin. Aucune écoute ni requête réseau.
         for port in {cfg["port"], meta.get("port", cfg["port"])}:
             controle = stack.enter_context(socket.socket())
-            controle.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            controle.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE if WINDOWS else socket.SO_REUSEADDR, 1)
             try:
                 controle.bind(("127.0.0.1", port))
             except OSError:
@@ -437,7 +488,7 @@ def main():
 def exemple(root, domaine):
     cmd = ["node", "skills/creer-projet/scripts/projet.js"]
     def client(*args, plan=None):
-        p = subprocess.run([*cmd, *args], cwd=root, input=json.dumps(plan), text=True, stdout=subprocess.PIPE, timeout=45)
+        p = subprocess.run([*cmd, *args], cwd=root, input=json.dumps(plan), encoding="utf-8", stdout=subprocess.PIPE, timeout=45)
         exiger(p.returncode == 0, "Service indisponible ou demande refusée.")
         return json.loads(p.stdout)
     domaines = client("domaines")["domaines"]
@@ -459,6 +510,9 @@ def exemple(root, domaine):
 
 
 if __name__ == "__main__":
+    if WINDOWS:
+        for flux in (sys.stdout, sys.stderr):
+            flux.reconfigure(encoding="utf-8")
     os.umask(0o077)
     try:
         main()
