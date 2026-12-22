@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr" data-mode="nuit" data-couleur="turquoise">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Projets+ · SM4RT</title>
+<link rel="icon" href="/assets/sm4rt-hex.svg">
+<script src="/assets/token.js"></script>
+<script src="/assets/apparence.js"></script>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="projet-plus.css?v=0140">
+<link rel="stylesheet" href="pilotage.css?v=0140">
+<link rel="stylesheet" href="revue.css?v=0140">
+<link rel="stylesheet" href="smarty.css?v=0140">
+<link rel="stylesheet" href="confirmation.css?v=0140">
+<link rel="stylesheet" href="propositions.css?v=0140">
+</head>
+<body data-page="projet-plus">
+<script src="/assets/menu.js"></script>
+<main id="main">
+  <header class="head">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" stroke-linejoin="round"/></svg> Projets+</h1>
+    <div class="tools">
+      <button type="button" class="read" id="mode" role="switch" aria-label="Édition du projet" aria-checked="false" disabled>Lecture</button>
+      <button id="undo" class="btn petit" title="Annuler la dernière modification enregistrée" hidden>↶ Annuler</button>
+      <button class="btn petit" id="reload" title="Relire les projets sur le disque" aria-label="Relire les projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.6 6"/></svg><span>Relire</span></button>
+    </div>
+  </header>
+  <div id="issues" hidden role="status"></div>
+  <div id="status" role="status" hidden></div>
+  <div class="layout">
+    <aside id="projects" aria-label="Sélection du projet">
+      <div class="project-heading">
+        <label for="picker">Projets <span id="count"></span></label>
+        <button type="button" class="btn petit" id="new-project" aria-haspopup="dialog" aria-label="Créer un projet" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau
+        </button>
+      </div>
+      <div id="project-search" role="search" aria-label="Rechercher un projet" hidden>
+        <div class="search-line">
+          <input type="search" id="query" placeholder="Rechercher…" aria-label="Rechercher dans les projets et les archives" autocomplete="off">
+          <button type="button" class="btn petit" id="filters-toggle" aria-controls="filters" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Filtres</span>
+          </button>
+        </div>
+        <div id="filters" hidden>
+          <select id="filter-status" aria-label="Filtrer par statut"></select>
+          <select id="filter-domain" aria-label="Filtrer par domaine"></select>
+        </div>
+        <div id="search-summary" hidden>
+          <span id="results" role="status"></span>
+          <button type="button" id="clear-search" class="link">Tout effacer</button>
+        </div>
+      </div>
+      <select id="picker" aria-label="Ouvrir un projet"></select>
+      <nav id="list" aria-label="Tous les projets"></nav>
+    </aside>
+    <div id="view" aria-busy="true"><p role="status">Lecture des projets…</p></div>
+  </div>
+  <div class="sr" id="announcement" role="status"></div>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="reader-head"><h2 id="reader-title"></h2><button class="btn petit" id="close" autofocus>Fermer</button></div>
+    <div id="reader-body"></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <div class="reader-head"><h2 id="editor-title"></h2></div>
+      <div id="fields"></div>
+      <div id="form-error" role="alert" hidden></div>
+      <footer><button type="button" class="btn" id="cancel">Annuler</button>
+        <button type="submit" class="btn primaire" id="apply">Enregistrer</button></footer>
+    </form>
+  </dialog>
+  <dialog id="conflict" aria-labelledby="conflict-title">
+    <div class="reader-head"><h2 id="conflict-title">La fiche a changé</h2></div>
+    <div id="comparison"></div>
+    <footer><button type="button" class="btn primaire" id="reread">Relire la fiche</button></footer>
+  </dialog>
+  <dialog id="smarty-dialog" aria-labelledby="smarty-title" aria-describedby="smarty-context">
+    <div class="reader-head">
+      <div>
+        <h2 id="smarty-title">Smarty <span>Agent en lecture seule</span></h2>
+        <small id="smarty-context"></small>
+      </div>
+      <div class="smarty-actions">
+        <button type="button" class="btn petit" id="smarty-taille" aria-label="Agrandir la discussion" title="Agrandir la discussion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg><span>Agrandir</span>
+        </button>
+        <button type="button" class="btn petit" id="smarty-fermer" autofocus>Fermer</button>
+      </div>
+    </div>
+    <div class="smarty-tools">
+      <div class="smarty-choix">
+        <div class="smarty-switch" role="group" aria-label="Agent de la discussion">
+          <button type="button" data-agent="codex" aria-pressed="false" disabled>Codex</button>
+          <button type="button" data-agent="claude" aria-pressed="false" disabled>Claude Code</button>
+        </div>
+        <div class="smarty-aide">
+          <button id="smarty-info" type="button" aria-label="Conservation des conversations" aria-describedby="smarty-infobulle" aria-expanded="false" aria-controls="smarty-infobulle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+          </button>
+          <div id="smarty-infobulle" role="tooltip" hidden>
+            <strong>Conservation des conversations</strong>
+            <p>Smarty garde en mémoire jusqu’à huit échanges par projet et par agent. Une nouvelle discussion efface uniquement le fil de l’agent sélectionné pour ce projet. Le redémarrage du serveur efface les discussions.</p>
+            <p>Codex et Claude Code fonctionnent en mode éphémère. Leurs outils en ligne de commande ne conservent aucune session locale.</p>
+            <p>Les brouillons de propositions sont conservés dans cet onglet jusqu’à leur traitement ou sa fermeture. Smarty enregistre dans ton AIOS les propositions, leur justification, ta demande et le résumé de la réponse. Ces données restent sur ton disque après un redémarrage. Chaque fournisseur applique ses propres règles aux données reçues.</p>
+          </div>
+        </div>
+      </div>
+      <div class="smarty-actions">
+        <button type="button" class="btn petit" id="smarty-liste" title="Voir toutes les propositions, y compris celles déjà traitées" hidden>Propositions en attente</button>
+        <button type="button" class="btn discret petit" id="smarty-effacer" aria-haspopup="dialog" aria-controls="smarty-confirm" hidden>Nouvelle discussion</button>
+      </div>
+    </div>
+    <div id="smarty-lecture" class="sp-locked" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/></svg>
+      <span>Projet en lecture seule. Tu peux préparer des propositions.</span>
+      <button class="btn petit" type="button" data-unlock>Activer l’édition</button>
+    </div>
+    <div id="smarty-scroll" tabindex="0" role="region" aria-label="Discussion">
+      <div id="smarty-start" hidden>
+        <h3>Que veux-tu vérifier ?</h3>
+        <p>Choisis une question ou écris la tienne.</p>
+        <button type="button">Quelles sont les prochaines actions pour ce projet ?</button>
+        <button type="button" id="smarty-document-question">Quels risques ou blocages faut-il examiner ?</button>
+      </div>
+      <div id="smarty-fil" role="log" aria-label="Messages"></div>
+    </div>
+    <div id="smarty-attente" hidden>
+      <span id="smarty-etape" role="status"></span>
+      <span id="smarty-temps" role="timer"></span>
+    </div>
+    <span id="smarty-copie" class="sr" role="status"></span>
+    <div class="smarty-compose">
+      <div id="smarty-motif" role="status"></div>
+      <div id="smarty-erreur" role="alert"></div>
+      <button type="button" class="btn petit" id="smarty-refresh" hidden>Actualiser</button>
+      <details id="smarty-sources">
+        <summary id="smarty-envoi"></summary>
+        <p>Seul l’agent sélectionné reçoit ta question, les trois derniers échanges de son fil pour ce projet et le contenu des fiches listées ci-dessous. Utilise des données fictives.</p>
+        <ul></ul>
+      </details>
+      <div class="smarty-mode">
+        <div class="smarty-switch" role="group" aria-label="Mode de réponse">
+          <button type="button" id="smarty-mode-discussion" aria-pressed="true" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5"/></svg>Discussion
+          </button>
+          <button type="button" id="smarty-mode-propositions" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 4-4m3 2h9M3 13l2 2 4-4m3 2h9M4 20h17"/></svg>Propositions
+          </button>
+        </div>
+        <span id="smarty-indication" role="status"></span>
+      </div>
+      <form id="smarty-form">
+        <label for="smarty-question" class="sr">Ton message à Smarty</label>
+        <textarea id="smarty-question" aria-describedby="smarty-indication" disabled rows="2" maxlength="1800" placeholder="Pose une question sur le projet…" required></textarea>
+        <button class="btn primaire" id="smarty-envoyer" type="submit" aria-describedby="smarty-indication" disabled>Envoyer</button>
+        <button class="btn" id="smarty-arreter" type="button" hidden>Arrêter</button>
+      </form>
+      <p class="sp-note">En mode Propositions, Smarty conserve les suggestions, ta demande et le résumé dans ton AIOS.</p>
+    </div>
+  </dialog>
+  <dialog id="smarty-confirm" aria-labelledby="smarty-confirm-title" aria-describedby="smarty-confirm-text smarty-conserve">
+    <div class="reader-head"><h2 id="smarty-confirm-title">Commencer une nouvelle discussion&nbsp;?</h2></div>
+    <div class="smarty-explication">
+      <p id="smarty-confirm-text">Smarty effacera définitivement la discussion locale avec <strong id="smarty-confirm-agent"></strong> et le brouillon en cours.</p>
+      <p id="smarty-conserve">Les propositions, leur demande d’origine et leur résumé resteront disponibles. Le projet et les autres discussions resteront intacts.</p>
+    </div>
+    <footer>
+      <button type="button" class="btn" id="smarty-annuler" autofocus>Annuler</button>
+      <button type="button" class="btn primaire" id="smarty-confirmer">Effacer et recommencer</button>
+    </footer>
+  </dialog>
+  <dialog id="smarty-origine" aria-labelledby="so-titre">
+    <div class="reader-head"><h2 id="so-titre">Discussion d’origine</h2><button class="btn petit" type="button" id="so-fermer">Fermer</button></div>
+    <div class="sp-source"><strong>Toi</strong><p id="so-question"></p><strong id="so-auteur"></strong><div id="so-reponse" class="smarty-md"></div></div>
+  </dialog>
+</main>
+<script src="smarty-markdown.js?v=0140"></script>
+<script src="confirmation.js?v=0140"></script>
+<script src="propositions.js?v=0140"></script>
+<script src="suivi.js?v=0140"></script>
+<script src="smarty.js?v=0140"></script>
+<script src="edition.js?v=0140"></script>
+<script src="revue.js?v=0140"></script>
+<script src="app.js?v=0140"></script>
+</body>
+</html>
