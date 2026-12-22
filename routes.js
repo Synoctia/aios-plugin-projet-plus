@@ -2,6 +2,7 @@
 // Projets+, adaptation de Projets 1.0.0, Thomas Richard (MIT, voir LICENSE).
 const fs=require('node:fs');
 const path=require('node:path');
+const version=fs.readFileSync(path.join(__dirname,'VERSION'),'utf8').trim();
 const {createHash}=require('node:crypto');
 // Interface recharge uniquement routes.js lors d'une livraison locale.
 for(const nom of ['./lib/creation','./lib/livrables','./lib/projets','./lib/historique','./web/edition'])delete require.cache[require.resolve(nom)];
@@ -95,7 +96,7 @@ module.exports=({outils,racine,dossier}={})=>{
             try{domaines=creation.domaines(outils);}catch{}
             if(!domaines.length)espace.avertissements.push('Création indisponible. Vérifie les domaines dans les réglages.');
           }
-          return { projets, domaines, statuts: espace.statuts, fin: espace.fin, avertissements: espace.avertissements };
+          return { version, projets, domaines, statuts: espace.statuts, fin: espace.fin, avertissements: espace.avertissements };
         }
         const { slug } = query || {};
         if (typeof slug !== 'string' || !slug || /[\\/\x00-\x1f]/.test(slug)) {

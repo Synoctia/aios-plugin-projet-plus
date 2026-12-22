@@ -1,6 +1,6 @@
 # Développer Projets+
 
-La racine correspond au contenu du plugin `plugins/projet-plus`. Le pilote Linux et Windows 0.18.3 s’active avec [installer.py](installer.py). Copier le répertoire seul ne crée ni l’activation locale ni le lien de la skill. Smarty 0.10.1 reste facultatif.
+La racine correspond au contenu du plugin `plugins/projet-plus`. Le pilote Linux et Windows 0.19.0 s’active avec [installer.py](installer.py). Copier le répertoire seul ne crée ni l’activation locale ni le lien de la skill. Smarty 0.10.1 reste facultatif.
 
 ## Tests
 

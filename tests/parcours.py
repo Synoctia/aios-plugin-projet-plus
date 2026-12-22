@@ -120,8 +120,18 @@ def tester(root, reprise):
         assert ressources + decisions in contenu
         return corps
 
-    ligne = lire()["jalons"][0]["taches"][0]["ligne"]
+    # Le Kanban et la liste partagent la même fiche et la même route.
+    initial_kanban = lire()
+    ligne = initial_kanban["jalons"][0]["taches"][0]["ligne"]
+    marque = b"<!-- projet-plus:en-cours -->"
+    modifier(dict(type="cocher", ligne=ligne, fait=False, enCours=True))
+    en_cours = lire()
+    assert en_cours["jalons"][0]["taches"][0]["enCours"]
+    assert en_cours["prochaine"] == initial_kanban["prochaine"]
+    assert en_cours["avancement"] == initial_kanban["avancement"]
+    assert fichier.read_bytes().count(marque) == 1
     perime = modifier(dict(type="cocher", ligne=ligne, fait=True))
+    assert marque not in fichier.read_bytes()
     assert lire()["prochaine"] == plan["taches"][0]
     apres = fichier.read_bytes()
     api(pp + "/enregistrer", perime, 409)

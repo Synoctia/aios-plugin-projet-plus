@@ -131,12 +131,20 @@
   }
 
   // Les notes et sous-tâches hors calcul se déplacent avec leur tâche.
+  const retraitNote = ligne => /^ */.exec(ligne)[0] + '  ';
   function bloc(lignes,n) {
-    const retrait=/^ */.exec(lignes[n])[0]+'  ';
+    const retrait=retraitNote(lignes[n]);
     let fin=n+1;
     while(lignes[fin]?.startsWith(retrait) && lignes[fin].trim())fin++;
     return lignes.slice(n,fin);
   }
+  // Le repère appartient au bloc de la tâche, même en cas d’homonymie.
+  // Une coche posée hors de Projets+ prime toujours sur un repère résiduel.
+  const marqueEnCours = '<!-- projet-plus:en-cours -->';
+  function enCours(lignes, t) {
+    return !t.fait && lignes[t.ligne + 1] === retraitNote(lignes[t.ligne]) + marqueEnCours;
+  }
+
   // Ancien repère manuel de la 0.2.1, ignoré en lecture et retiré à la synchronisation.
   const marque = '<!-- atelier-projets:prochaine -->';
 
@@ -152,7 +160,7 @@
   }
 
   function description(texte,n) {
-    return bloc(texte.split(/\r?\n/),n).slice(1).map(l=>l.trim()).filter(l=>l!==marque).join('\n');
+    return bloc(texte.split(/\r?\n/),n).slice(1).map(l=>l.trim()).filter(l=>l!==marque && l!==marqueEnCours).join('\n');
   }
 
   const statuts = ['actif', 'bloque', 'en-pause', 'clos', 'abandonne'];
@@ -285,7 +293,23 @@
           lignes[groupe.ligne]=lignes[groupe.ligne].replace('[ ]','[x]');
           groupe.fait=true;
         }
+        const enTravail = op.enCours === true;
+        verifier((op.enCours === undefined || typeof op.enCours === 'boolean') && !(enTravail && op.fait),
+          'État de tâche invalide.');
+        const memeCase = t.fait === op.fait;
         cocher(t);
+        const repere = retraitNote(lignes[n]) + marqueEnCours;
+        let nombre = 0;
+        while (lignes[n + 1 + nombre] === repere) nombre++;
+        if (nombre !== Number(enTravail)) {
+          lignes.splice(n + 1, nombre, ...(enTravail ? [repere] : []));
+          // Démarrer ou suspendre le travail ne redéfinit pas la prochaine action.
+          if (memeCase) {
+            champ('maj', dateISO);
+            lignes.splice(fin, 0, ...nouveauxChamps);
+            return lignes.join(sep);
+          }
+        }
         break;
       }
       case 'priorite': {
@@ -403,7 +427,7 @@
     return lignes.filter(l => l.trim() !== marque).join(sep);
   }
 
-  const api = { statuts, avecMotif, suivi, incidence, appliquer, description, choix, verifierProjet, slugValide, sectionProjet, date };
+  const api = { statuts, avecMotif, suivi, incidence, appliquer, description, enCours, choix, verifierProjet, slugValide, sectionProjet, date };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.ProjetPlusEdition = api;
 })();

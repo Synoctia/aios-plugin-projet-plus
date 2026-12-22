@@ -66,6 +66,14 @@ test('trois routes GET et écritures limitées à un projet identifié', async (
   assert.deepEqual(lectures, []);
 });
 
+test('la liste indique la version chargée de Projets+', async () => {
+  const { get } = espace();
+  const liste = await get['']({}, GET);
+  const attendu = require('node:fs').readFileSync(path.join(__dirname, '../VERSION'), 'utf8').trim();
+  assert.ok(attendu);
+  assert.equal(liste.version, attendu);
+});
+
 test('avancement officiel, jalons, sous-tâches et cases hors calcul sans doublons', async () => {
   const { get } = espace();
   const { projets: [p] } = await get['']({}, GET);

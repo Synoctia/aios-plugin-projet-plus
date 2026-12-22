@@ -10,6 +10,7 @@
     abandonne:'Abandonné', 'a-valider':'À valider', livre:'Livré', 'a-venir':'À venir', 'en-cours':'En cours'};
   const label = key => Object.hasOwn(words,key) ? words[key] : key || 'Non renseigné';
   const icons = {
+    board:'M3 4h4v11H3zM10 4h4v16h-4zM17 4h4v7h-4z',
     pen:'M4 20l5-1 12-12-5-5L4 14zM14 4l5 5',
     plus:'M12 5v14M5 12h14', up:'M5 12l7-7 7 7m-7-7v14',
     lower:'M5 12l7 7 7-7m-7 7V5',
@@ -170,6 +171,9 @@
       const result = await get('',signal);
       if (signal.aborted) return;
       if (!Array.isArray(result.projets)) throw new Error('Liste de projets indisponible.');
+      const version = $('plugin-version');
+      version.textContent = result.version ? 'v'+result.version : '';
+      version.hidden = !result.version;
       $('issues').innerHTML = notices(result.avertissements);
       $('issues').hidden = !$('issues').childElementCount;
       domaines=result.domaines||[];
@@ -478,13 +482,50 @@
     return `<div class="next"><h4>Prochaine action</h4>${icon('arrow')}
       ${target?`<button type="button" class="next-task" data-task="${target.t.ligne}" title="Voir la tâche · ${esc(target.g.nom)}" aria-haspopup="dialog">${title}${icon('right')}</button>`:title}</div>`;
   }
+  const kanban=window.ProjetPlusKanban?.({esc,icon,move:moveCard});
+  const boardVisible=()=>!!kanban&&tab==='tasks'&&new URLSearchParams(location.search).get('mode')==='kanban';
+  function taskView(p){
+    if(!kanban)return steps(p)+tasks(p);
+    const board=boardVisible();
+    const mode=board?'kanban':'liste';
+    const control=(key,pic,text)=>`<button type="button" data-display="${key}" aria-pressed="${mode===key}">${icon(pic)}${text}</button>`;
+    const toolbar=`<div class="kb-toolbar">
+      <div class="task-views" role="group" aria-label="Affichage des tâches">
+        ${control('liste','tasks','Liste')}${control('kanban','board','Kanban')}
+      </div>
+      ${board&&writable(p)?action('add-task','Ajouter une tâche','plus'):''}
+    </div>`;
+    if(!board)return toolbar+steps(p)+tasks(p);
+    const extra=p.horsCalcul.length;
+    return toolbar+kanban.board(p,writable(p),archive(p)?null:plan(p)?.cible?.t)+
+      (extra?`<small>${extra} ${extra===1?'case hors calcul visible':'cases hors calcul visibles'} dans la vue Liste.</small>`:'');
+  }
+  function displayTasks(mode){
+    const url=new URL(location.href);
+    if(mode==='kanban')url.searchParams.set('mode','kanban');
+    else url.searchParams.delete('mode');
+    history.replaceState(null,'',url);
+    render(current);
+    $('view').querySelector('[data-display][aria-pressed=true]').focus({preventScroll:true});
+  }
+  function taskGroup(line){
+    return current.jalons.find(g=>g.taches.some(t=>t.ligne===line))||
+      {ligne:null,nom:'Tâches transversales',taches:current.taches};
+  }
+  function moveCard(line,to){
+    if(!current||busy||!boardVisible()||!writable(current)||$('editor').open)return;
+    const g=taskGroup(line),t=g.taches.find(item=>item.ligne===line);
+    if(!t||g.fait||kanban.state(t)===to||!['todo','doing','done'].includes(to))return;
+    const op={type:'cocher',ligne:line,fait:to==='done',enCours:to==='doing'};
+    // Seule la modification de la case appelle la confirmation de la liste.
+    if(t.fait!==op.fait)return openEditor({...op,texte:t.texte});
+    save(op);
+  }
   function taskDetails(line){
-    const g=[...current.jalons,{nom:'Tâches transversales',taches:current.taches}]
-      .find(group=>group.taches.some(t=>t.ligne===line));
-    if(!g)return;
-    const t=g.taches.find(item=>item.ligne===line);
+    const g=taskGroup(line),t=g.taches.find(item=>item.ligne===line);
+    if(!t)return;
     const note=t.detail || (current.edition && window.ProjetPlusEdition?.description(current.edition.content,line));
-    const status=t.fait?'Terminée':'À faire';
+    const status=t.fait?'Terminée':t.enCours?'En cours':'À faire';
     const info=(key,value)=>`<dt>${key}</dt><dd>${esc(value)}</dd>`;
     show('Détail de la tâche',`<strong class="task-title">${esc(t.texte)}</strong>
       <dl class="task-data">${info('État',status)}${info('Projet',current.titre)}
@@ -502,9 +543,9 @@
       const i=g.taches.indexOf(t);
       const editable=can&&!g.fait;
       const control=editable?`<input type="checkbox" ${t.fait?'checked':''} data-check="${t.ligne}" aria-label="${t.fait?'Rouvrir':'Valider'} la tâche · ${esc(t.texte)}" aria-haspopup="dialog">`:
-        `<span class="mark">${t.fait?icon('ok'):''}</span><span class="sr">${t.fait?'Terminée':'À faire'}</span>`;
+        `<span class="mark">${t.fait?icon('ok'):''}</span><span class="sr">${t.fait?'Terminée':t.enCours?'En cours':'À faire'}</span>`;
       return `<li class="task ${t.fait?'checked':''}" data-line="${t.ligne}">
-        <div class="task-main">${control}<button type="button" class="task-text" data-task="${t.ligne}" aria-haspopup="dialog" title="Voir la tâche">${esc(t.texte)}${!archive(p)&&c?.cible?.t===t?'<small class="tag">Prochaine action</small>':''}</button></div>
+        <div class="task-main">${control}<button type="button" class="task-text" data-task="${t.ligne}" aria-haspopup="dialog" title="Voir la tâche">${esc(t.texte)}${t.enCours?'<span class="task-progress">En cours</span>':''}${!archive(p)&&c?.cible?.t===t?'<small class="tag">Prochaine action</small>':''}</button></div>
         ${editable&&full?`<div class="row-actions">
           ${action('up','','up','Monter la tâche',i===0)+action('down','','lower','Descendre la tâche',i===g.taches.length-1)}
           ${action('edit-task','','pen','Modifier ou déplacer la tâche')}</div>`:''}
@@ -650,7 +691,7 @@
       `<button type="button" data-tab="${id}" aria-pressed="${tab===id}">${title}</button>`).join('');
     const content={
       overview:()=>steps(p)+`<div class="columns">${tasks(p)}${priorityView(p)}</div>`,
-      tasks:()=>steps(p)+tasks(p),decisions:()=>decisions(p),docs:()=>documentsView(p),
+      tasks:()=>taskView(p),decisions:()=>decisions(p),docs:()=>documentsView(p),
       history:()=>`<section class="panel history">${heading('history','Historique du projet')}<div id="feed">${empty('Lecture du fil…')}</div></section>`
     };
     $('view').innerHTML=`<section class="panel hero">
@@ -787,7 +828,7 @@
     feedback(projet.indexe?'Projet créé.':'Projet créé. Actualisation des index à vérifier dans SM4RT.',!projet.indexe);
   }
   function openEditor(op){
-    const g=group(current);
+    const g=op.type==='cocher'?taskGroup(op.ligne):group(current);
     const options=current.jalons.map(j=>`<option value="${j.ligne}" ${j.ligne===op.jalon?'selected':''} ${j.fait?'disabled':''}>${esc(j.nom)}${j.fait?' · Clos':''}</option>`).join('');
     const check=op.type==='cocher';
     const lastTask=check&&op.fait&&g.ligne!=null&&g.taches.filter(t=>!t.fait).length===1;
@@ -800,7 +841,7 @@
         <div id="closure-review" class="impact" hidden></div>`],
       cocher:[op.fait?'Valider cette tâche ?':'Rouvrir cette tâche ?',
         `<div><strong class="task-title">${esc(op.texte)}</strong><small>${esc(g.nom)}</small></div>
-        <p>${op.fait?'Elle sera enregistrée comme terminée.':'Elle sera de nouveau dans les tâches à faire.'}</p>
+        <p>${op.fait?'Elle sera enregistrée comme terminée.':op.enCours?'Elle repassera dans « En cours ».':'Elle sera de nouveau dans les tâches à faire.'}</p>
         ${lastTask?`<label class="inline-choice"><input type="checkbox" checked name="clore"> Clore également le jalon « ${esc(g.nom)} »</label>`:''}`],
       fiche:['Modifier l’échéance',field('echeance','Échéance du projet',op.echeance,'date')],
       tache:[op.ligne==null?'Ajouter une tâche':'Modifier ou déplacer la tâche',field('texte','Tâche',op.texte)+
@@ -869,6 +910,9 @@
     const p=current,base=p.edition.hash,old=p.edition.content;
     const undo=op.type==='undo';
     if(undo&&(last?.slug!==p.slug||last.hash!==base))return;
+    // Le numéro de ligne peut changer si un champ d’en-tête est créé. Une
+    // transition d’état conserve l’ordre et le nombre de tâches.
+    const cardIndex=boardVisible()&&op.type==='cocher'?allTasks(p).findIndex(t=>t.ligne===op.ligne):-1;
     let sent=false,accepted=false;
     try{
       const jour=today();
@@ -909,6 +953,7 @@
       render(fresh);
       if(expanded&&$('completed'))$('completed').open=true;
       let message=undo?'Dernière modification annulée.':'Enregistré · '+percent(fresh.avancement)+' du projet';
+      if(cardIndex>=0)message=op.fait?'Tâche terminée.' : op.enCours?'Tâche en cours.':'Tâche remise à faire.';
       if(op.type==='statut')message=archive(fresh)?'Projet archivé · '+label(fresh.statut):
         archive(p)?'Projet restauré · '+label(fresh.statut):'Statut enregistré · '+label(fresh.statut);
       if(op.type==='fiche')message='Échéance du projet enregistrée.';
@@ -929,6 +974,11 @@
       if(sent){
         lock(false);
         if(pendingNavigation){pendingNavigation=false;navigate();}
+        else if(cardIndex>=0&&boardVisible()&&!$('conflict').open){
+          const line=allTasks(current)[cardIndex]?.ligne;
+          const card=$('view').querySelector(`.kb-card[data-line="${line}"]`);
+          (card?.querySelector('select')||card?.querySelector('.kb-title'))?.focus();
+        }
       }
     }
   }
@@ -945,9 +995,11 @@
     if(ok&&p===current&&p.verrouille)await toggleMode(true);
   }
   function handleAction(id,b){
-    const g=group(current),line=Number(b.closest('[data-line]')?.dataset.line);
+    const line=Number(b.closest('[data-line]')?.dataset.line);
+    const g=boardVisible()?taskGroup(line):group(current);
     const task=g.taches.find(t=>t.ligne===line);
     if(id==='remaining'){
+      if(boardVisible())displayTasks('liste');
       selectStep(current.jalons.findIndex(j=>j.taches.some(t=>!t.fait)));
       switchTab('tasks');
       $('view').querySelector('.tasks').scrollIntoView({block:'center'});
@@ -1058,13 +1110,16 @@
     if(b.hasAttribute('data-retry'))return load();
     if(!current)return;
     const d=b.dataset;
+    if(d.display)return displayTasks(d.display);
     if(b.id==='sp-examiner'&&current.smarty)return SuiviSmarty.revue();
     if(b.id==='ouvrir-smarty'&&current.smarty)return window.ProjetPlusSmarty.open(current);
     if(d.tab||d.open)return switchTab(d.tab||d.open);
     if('step' in d||'jump' in d||d.action==='back-step'){
       const index=d.action==='back-step'?previousStep:'step' in d?Number(d.step):current.jalons.findIndex(j=>j.ligne===Number(d.jump));
       selectStep(index);
-      showDates=false;render(current);
+      showDates=false;
+      if(boardVisible())displayTasks('liste');
+      else render(current);
       const target=$('view').querySelector('.tasks');
       if(target.getBoundingClientRect().top>innerHeight-130)target.scrollIntoView({block:'start'});
       return;
@@ -1074,6 +1129,7 @@
     if('progress' in d)return explanation(current);
     if('doc' in d&&documents[d.doc])read(documents[d.doc]);
   });
+  kanban?.bind($('view'));
   SuiviSmarty.init({
     async deverrouiller(){
       const p=current;
@@ -1114,7 +1170,9 @@
       CartesSmarty.fermer();
       if($('smarty-dialog').open)$('smarty-dialog').close();
       if($('reader').open)$('reader').close();
-      selectStep(i);switchTab('tasks');
+      selectStep(i);
+      if(boardVisible())displayTasks('liste');
+      else switchTab('tasks');
       const el=$('view').querySelector('.task-text[data-task="'+rows[0].ligne+'"]');
       if(el){const details=el.closest('details');if(details)details.open=true;ConfirmationProjetPlus.reperer(el,retour);}
     }

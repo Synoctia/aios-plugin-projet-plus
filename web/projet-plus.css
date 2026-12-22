@@ -7,6 +7,9 @@
 .head,.head h1,.tools,.read,.section-title,.section-title h3,.meta,.state,.choice>span,.deadline,.reader-head,.progress-text b{
   display:flex;align-items:center;gap:9px}
 .head,.section-title,.choice>span,.reader-head{justify-content:space-between}
+.head{flex-wrap:wrap}
+.plugin-title{display:flex;align-items:center;gap:8px}
+#plugin-version{font:500 11px/1.4 var(--mono);color:var(--texte-doux)}
 .head h1{font-size:23px;font-weight:650}
 #main h1 svg{color:var(--accent);width:25px;height:25px}
 .tools{gap:20px}
@@ -118,6 +121,7 @@ small{display:block;font-size:12px;margin-top:3px}
 @container(max-width:640px){
   .layout{--gap:13px;--pad:17px}
   .head h1{font-size:18px}
+  .plugin-title{flex-direction:column;align-items:flex-start;gap:1px}
   .tools{gap:8px}
   #reload span{display:none}
   .columns,.hero{grid-template-columns:minmax(0,1fr)}
@@ -133,7 +137,6 @@ small{display:block;font-size:12px;margin-top:3px}
   .read{font-size:11px;gap:3px}
 }
 @container(max-width:360px){
-  .head{flex-wrap:wrap}
   .head h1{font-size:17px;gap:5px}
   .head h1 svg{display:none}
   .tools{gap:6px}

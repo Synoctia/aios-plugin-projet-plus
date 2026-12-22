@@ -69,13 +69,23 @@ Après le dernier jalon, vérifie les tâches transversales. Quand les tâches c
 ## Reprendre un projet
 
 - **Vue d’ensemble**. Le résumé sous le titre reprend directement le champ `resume` de la fiche Markdown. S’il est vide, la ligne disparaît. Il n’y a ni appel à un modèle de langage ni copie du résumé.
-- **Prochaine action**. Clique sur l’intitulé pour voir la tâche. Projets+ prend la première tâche à faire du premier jalon ouvert qui en contient, dans l’ordre du fichier. Les tâches transversales viennent ensuite. Quand tout est fait, Projets+ affiche « Aucune tâche restante » et vide `prochaine_etape`.
+- **Prochaine action**. Clique sur l’intitulé pour voir la tâche. Projets+ prend la première tâche ouverte du premier jalon ouvert qui en contient, dans l’ordre du fichier. Les tâches transversales viennent ensuite. Quand tout est fait, Projets+ affiche « Aucune tâche restante » et vide `prochaine_etape`.
 - **Jalons**. Le point orange « En cours » indique le jalon de la prochaine action. La bordure et le losange indiquent le jalon consulté. Clique sur une autre carte sans changer la priorité. Chaque compteur donne le nombre de tâches terminées sur le total du jalon. Les délais relatifs utilisent la date du jalon et le jour local du navigateur. Les tâches n’ont pas d’échéance propre. Chronologie reste disponible.
 - **Tâches**. Clique sur le libellé pour consulter le détail et sur la case pour valider ou rouvrir, avec confirmation. Annuler ou Échap conserve la fiche. Les tâches terminées sont repliables.
 - **Transversales**. Le nombre du bouton indique le total. La liste donne le nombre de tâches terminées sur ce total. « Retour au jalon » retrouve la dernière carte sélectionnée.
 - **Gérer les tâches**. Le bouton ouvre « Jalons et tâches » en conservant la sélection. Utilise les flèches pour changer l’ordre dans un groupe, le crayon pour renommer ou déplacer et « Ajouter une tâche » pour créer une tâche. « Échéance du projet » permet d’ajuster la date du projet.
 
-Après un changement des tâches ou des jalons, le champ `prochaine_etape` est mis à jour en même temps que les tâches. Le Bureau et Projets lisent ce champ. L’ancien commentaire de priorité de la version 0.2.1 est ignoré et retiré lors de la prochaine modification. Une consultation ne réécrit jamais une fiche. En cas d’édition extérieure, l’éditeur externe doit maintenir ce champ pour le Bureau. La priorité affichée dans Projets+ est toujours recalculée à la relecture. Sans tâche, une consigne déjà présente reste visible. Une première tâche ou un premier jalon crée la section manquante. Les tâches transversales qui comportent des sous-tâches ne peuvent pas être transférées dans un jalon car Interface aplatirait leur hiérarchie.
+Après une modification des tâches ou des jalons, sauf pour une transition entre deux états ouverts, le champ `prochaine_etape` est mis à jour en même temps que les tâches. Le Bureau et Projets lisent ce champ. L’ancien commentaire de priorité de la version 0.2.1 est ignoré et retiré lors de la prochaine modification. Une consultation ne réécrit jamais une fiche. En cas d’édition extérieure, l’éditeur externe doit maintenir ce champ pour le Bureau. La priorité affichée dans Projets+ est toujours recalculée à la relecture. Sans tâche, une consigne déjà présente reste visible. Une première tâche ou un premier jalon crée la section manquante. Les tâches transversales qui comportent des sous-tâches ne peuvent pas être transférées dans un jalon car Interface aplatirait leur hiérarchie.
+
+## Suivre les tâches en Kanban
+
+Dans **Jalons et tâches**, choisis **Kanban** pour voir toutes les tâches du projet, y compris les transversales. **Liste** reste la vue par défaut. Clique sur le titre pour lire le détail ou sur le nom du jalon pour retrouver sa liste.
+
+En édition, déplace une carte à la souris ou utilise son menu d’état au clavier ou sur mobile. Passer de **À faire** à **En cours** s’enregistre immédiatement, sans changer l’ordre, la prochaine action ou le pourcentage. **Annuler** rétablit l’état précédent. Une tâche en cours reste ouverte dans la liste.
+
+Le passage à **Terminé** et la réouverture demandent confirmation. Le dernier élément terminé d’un jalon permet aussi de le clore. Pour modifier les tâches d’un jalon clos, rouvre-le dans la liste. Les sous-tâches hors calcul restent attachées à leur tâche et visibles dans la liste. Le tableau est consultable en lecture seule et dans les archives.
+
+Projets+ conserve l’état **En cours** dans un commentaire Markdown `<!-- projet-plus:en-cours -->` en retrait juste sous la tâche. Si tu déplaces la tâche manuellement dans un éditeur, déplace aussi ce commentaire. Une case cochée reste prioritaire.
 
 ## Discuter avec Smarty
 

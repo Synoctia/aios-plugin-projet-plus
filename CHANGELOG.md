@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.19.0 · 22 décembre 2026
+
+- La version active s’affiche à côté du titre Projets+.
+- Vue Kanban par projet dans « Jalons et tâches ». Déplacement à la souris ou par menu, état « En cours » persistant et annulation. Smarty reste facultatif.
+
 ## 0.18.3 · 22 décembre 2026
 
 - La skill `creer-projet` propose des choix argumentés quand le projet manque de précisions. Elle demande une validation distincte du plan avant de créer la fiche.

@@ -61,7 +61,7 @@ window.ConfirmationProjetPlus=(()=>{
     const g=groupes.find(j=>j.taches.some(t=>t.ligne===op.ligne));
     const t=g?.taches.find(t=>t.ligne===op.ligne);
     const j=p.jalons.find(j=>j.ligne===op.ligne);
-    const etat=f=>f?'Terminée':'À faire';
+    const etat=t=>t.fait?'Terminée':t.enCours?'En cours':'À faire';
     const titre=(nom,d)=>nom+' · '+date(d);
     switch(op.type){
       case 'statut':{
@@ -77,7 +77,7 @@ window.ConfirmationProjetPlus=(()=>{
       case 'clore':
         return {contexte:j.nom,sujet:'État du jalon',actuel:op.fait?'Clos':'Ouvert',retour:j.fait?'Clos':'Ouvert'};
       case 'cocher':
-        return {contexte:g.nom,sujet:t.texte,actuel:etat(op.fait)+(op.clore?' · Jalon clos':''),retour:etat(t.fait)+(op.clore?' · Jalon rouvert':'')};
+        return {contexte:g.nom,sujet:t.texte,actuel:etat(op)+(op.clore?' · Jalon clos':''),retour:etat(t)+(op.clore?' · Jalon rouvert':'')};
       case 'ordre':{
         const i=g.taches.indexOf(t)+1;
         return {contexte:g.nom,sujet:t.texte,actuel:'Position '+(i+op.sens),retour:'Position '+i};

@@ -1,0 +1,48 @@
+/* Le Kanban utilise les couleurs du thème SM4RT, y compris en mode nuit. */
+.task-views,.kb-toolbar,.kb-meta,.kb-actions,.kb-column h3{display:flex;align-items:center}
+.kb-toolbar,.kb-meta,.kb-actions{justify-content:space-between;gap:8px}
+.kb-toolbar{flex-wrap:wrap}
+.task-views{background:var(--surface-2);border-radius:9px;padding:3px;gap:3px}
+.task-views button,.kb-card button{background:none;border:0;text-align:left;overflow-wrap:anywhere;min-width:0}
+.task-views button{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--texte-doux);border:1px solid transparent;border-radius:7px;padding:7px 13px;font-size:14px;font-weight:550}
+#main .task-views svg,#main .kb-actions svg{width:15px;height:15px}
+.task-views button[aria-pressed=true]{background:var(--noeud);color:var(--texte);border-color:var(--accent-bord)}
+.task-views button[aria-pressed=true] svg,.task-views button:hover,.kb-card button:hover{color:var(--accent)}
+.kb-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kb-column{--lane:var(--texte-doux);background:var(--surface-2);border:1px solid var(--bord);border-radius:var(--rayon);padding:11px;min-width:0}
+.kb-column[data-column=doing]{--lane:var(--accent)}
+.kb-column[data-column=done]{--lane:var(--ok)}
+#main .kb-column h3{font-size:16px;gap:8px;padding:3px 4px 14px}
+.kb-dot{height:9px;width:9px;border-radius:50%;border:2px solid var(--lane)}
+[data-column=doing] .kb-dot{background:linear-gradient(to right,var(--lane) 50%,transparent 50%)}
+[data-column=done] .kb-dot{background:var(--lane)}
+.kb-count{margin-left:auto;background:var(--noeud);color:var(--lane);font:550 12px var(--mono);border-radius:7px;padding:3px 7px}
+#main .kb-column ul{display:grid;gap:9px;list-style:none;padding:0}
+.kb-empty{padding:21px 8px;text-align:center;border-radius:9px;border:1px dashed var(--bord-fort);font-size:13px;color:var(--texte-doux)}
+.kb-card{border:1px solid var(--bord);border-radius:10px;background:var(--noeud);padding:12px;min-width:0;box-shadow:0 2px 3px #00000006}
+.kb-card[draggable=true]{cursor:grab}
+.kb-card[draggable=true]:hover,.kb-card:focus-within{border-color:var(--accent-bord)}
+.kb-meta button{padding:0;font:550 12px/1.35 var(--police);color:var(--texte-doux)}
+.kb-meta button:hover,.kb-title:hover{text-decoration:underline;text-underline-offset:3px}
+.kb-grip{flex:none;width:10px;height:15px;color:var(--texte-pale);background:radial-gradient(circle,currentColor 1.1px,transparent 1.3px) 0 0/5px 5px}
+.kb-title{display:block;width:100%;padding:8px 0 2px;font:550 15px/1.42 var(--police)}
+[data-column=done] .kb-title{color:var(--texte-doux)}
+.kb-actions{margin-top:11px}
+.kb-actions select{font-size:13px;border-radius:7px;border:1px solid var(--bord-fort);background:var(--noeud);cursor:pointer;padding:4px 6px;min-height:32px;max-width:100%;min-width:0}
+.kb-actions select:hover{border-color:var(--accent)}
+.kb-actions button{width:32px;height:32px;display:grid;place-items:center;color:var(--texte-doux);border-radius:7px}
+.kb-actions button:hover,.kb-column.kb-target{background:var(--accent-doux)}
+.kb-column.kb-target{outline:2px dashed var(--accent);outline-offset:-2px}
+.kb-drag{opacity:.5}
+#main .task-progress{display:inline-block;background:var(--accent-doux);color:var(--texte);border-radius:6px;padding:2px 7px;margin:0 0 0 7px;font-size:12px;font-weight:550}
+@container(max-width:690px){
+  .kb-board{grid-template-columns:minmax(0,1fr)}
+  .kb-actions select,.kb-actions button,.task-views button{min-height:42px}
+  .kb-actions button{width:42px}
+  .kb-grip{display:none}
+  .kb-meta button{min-height:28px}
+}
+@container(max-width:420px){
+  .task-views{flex:1 0 100%}
+  .task-views button{flex:1}
+}

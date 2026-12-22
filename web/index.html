@@ -9,18 +9,22 @@
 <script src="/assets/token.js"></script>
 <script src="/assets/apparence.js"></script>
 <link rel="stylesheet" href="/assets/theme.css">
-<link rel="stylesheet" href="projet-plus.css?v=0140">
+<link rel="stylesheet" href="projet-plus.css?v=0190">
 <link rel="stylesheet" href="pilotage.css?v=0140">
 <link rel="stylesheet" href="revue.css?v=0140">
 <link rel="stylesheet" href="smarty.css?v=0181">
 <link rel="stylesheet" href="confirmation.css?v=0140">
 <link rel="stylesheet" href="propositions.css?v=0140">
+<link rel="stylesheet" href="kanban.css?v=0190">
 </head>
 <body data-page="projet-plus">
 <script src="/assets/menu.js"></script>
 <main id="main">
   <header class="head">
-    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" stroke-linejoin="round"/></svg> Projets+</h1>
+    <div class="plugin-title">
+      <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" stroke-linejoin="round"/></svg> Projets+</h1>
+      <small id="plugin-version" title="Version active de Projets+" hidden></small>
+    </div>
     <div class="tools">
       <button type="button" class="read" id="mode" role="switch" aria-label="Édition du projet" aria-checked="false" disabled>Lecture</button>
       <button id="undo" class="btn petit" title="Annuler la dernière modification enregistrée" hidden>↶ Annuler</button>
@@ -178,12 +182,13 @@
   </dialog>
 </main>
 <script src="smarty-markdown.js?v=0140"></script>
-<script src="confirmation.js?v=0140"></script>
+<script src="confirmation.js?v=0190"></script>
 <script src="propositions.js?v=0140"></script>
 <script src="suivi.js?v=0140"></script>
 <script src="smarty.js?v=0181"></script>
-<script src="edition.js?v=0182"></script>
+<script src="edition.js?v=0190"></script>
 <script src="revue.js?v=0140"></script>
-<script src="app.js?v=0140"></script>
+<script src="kanban.js?v=0190"></script>
+<script src="app.js?v=0190a"></script>
 </body>
 </html>

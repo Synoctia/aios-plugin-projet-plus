@@ -294,3 +294,71 @@ test('refuser les cases inconnues et les listes ambiguës en dehors des ressourc
   }
   assert.throws(() => verifierProjet(texte.replace('## Tâches', ressources + '## Tâches'), projet), /Recharge/);
 });
+const enCours = '<!-- projet-plus:en-cours -->';
+
+test('Kanban, démarrer et remettre à faire sans changer la prochaine action ni les notes', () => {
+  const op = { type: 'cocher', ligne: 17, fait: false, enCours: true };
+  const notes = '  - [ ] Appeler\n  Note avec ' + enCours + ' dans le texte.';
+  const source = texte.replace('Annoncer', 'Annoncer\n' + notes).replaceAll('\n', '\r\n');
+  const debut = appliquer(source, projet, op, jour);
+  const base = source.replace(projet.maj, jour);
+  assert.equal(debut, base.replace('Annoncer', 'Annoncer\r\n  ' + enCours));
+  assert.equal(description(debut, 17), notes.split('\n').map(l => l.trim()).join('\n'));
+  const p = structuredClone(projet);
+  p.maj = jour;
+  p.taches[1].enCours = true;
+  assert.equal(appliquer(debut, p, op, jour), debut);
+  assert.equal(appliquer(debut, p, { ...op, enCours: false }, jour), base);
+  assert.equal(appliquer(debut, p, { type: 'cocher', ligne: 17, fait: true }, jour),
+    base.replace('Relire', 'Corriger').replace('[ ] Annoncer', '[x] Annoncer'));
+});
+
+test('Kanban, rouvrir dans En cours, terminer et clore explicitement le jalon', () => {
+  const op = { type: 'cocher', ligne: 12, fait: false, enCours: true };
+  const fini = structuredClone(projet);
+  fini.jalons[1].taches[1].fait = true;
+  const debut = appliquer(texte.replace('[ ] Corriger', '[x] Corriger'), fini, op, jour);
+  assert.equal(debut, attendu.replace('[ ] Corriger', '[ ] Corriger\n    ' + enCours));
+  const p = structuredClone(projet);
+  p.maj = jour;
+  p.prochaine = 'Corriger';
+  p.jalons[1].taches[1].enCours = true;
+  p.jalons[2].ligne++;
+  p.taches.forEach(t => t.ligne++);
+  const terminer = { type: 'cocher', ligne: 12, fait: true };
+  assert.equal(appliquer(debut, p, terminer, jour), modifier(terminer));
+  assert.equal(appliquer(debut, p, { ...terminer, clore: true }, jour),
+    modifier(terminer).replace('[ ] Recette', '[x] Recette'));
+  assert.throws(() => modifier({ ...op, ligne: 9 }), /Rouvre/);
+  assert.throws(() => modifier({ ...op, fait: true }));
+  assert.throws(() => modifier({ ...op, enCours: 'false' }));
+});
+
+test('Kanban, le marqueur suit uniquement la bonne tâche homonyme après déplacement et renommage', () => {
+  const p = structuredClone(projet);
+  p.taches = [{ ligne: 16, fait: false, texte: 'Annoncer' }, { ...p.taches[1], enCours: true }];
+  const suite = '\n  ' + enCours + '\n  Prévenir Camille.';
+  const deux = '- [ ] Annoncer\n- [ ] Annoncer';
+  const base = texte.replace('- [X] Relancer\n- [ ] Annoncer', deux + suite);
+  const maj = base.replace(projet.maj, jour).replace('Relire', 'Corriger');
+  const permutation = maj.replace(deux + suite, '- [ ] Annoncer' + suite + '\n- [ ] Annoncer');
+  for (const op of [{ type: 'ordre', sens: -1 }, { type: 'priorite', rang: 1 }]) {
+    assert.equal(appliquer(base, p, { ...op, ligne: 17 }, jour), permutation);
+  }
+  const transfert = { type: 'tache', ligne: 17, jalon: 13, texte: 'Diffuser' };
+  assert.equal(appliquer(base, p, transfert, jour), maj.replace(deux + suite, '- [ ] Annoncer')
+    .replace('Lancement', 'Lancement\n  - [ ] Diffuser' + suite.replaceAll('\n', '\n  ')));
+});
+
+test('Kanban, la relecture distingue les tâches en cours sur une fiche en lecture seule', () => {
+  const { detail } = require('../lib/projets');
+  const contenu = texte.replace('Annoncer', 'Annoncer\n  ' + enCours);
+  const d = { ...structuredClone(projet), header: { type: 'projet', statut: 'actif' }, livrables: [], sources: [] };
+  const o = { cible: rel => ({ rel }), lire: () => ({ content: contenu }), lireProjet: () => d };
+  const relu = detail({ o, statuts: ['actif'] }, projet.slug, { p: 'projets/site-vitrine.md' }, false);
+  assert.equal(relu.taches[1].enCours, true);
+  assert.equal(relu.taches[1].fait, false);
+  assert.ok(!relu.jalons[1].taches[1].enCours);
+  assert.equal(relu.faites, 3);
+  assert.deepEqual(d.taches, projet.taches);
+});

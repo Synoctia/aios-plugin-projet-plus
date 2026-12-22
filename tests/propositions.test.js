@@ -144,6 +144,16 @@ test('terminer une tâche actualise la suite et laisse son jalon ouvert',()=>{
   assert.throws(()=>sim({...terminer,texte:'Renommer'}));
 });
 
+test('Smarty termine la bonne tâche en cours et préserve la suivante',()=>{
+  const source=structuredClone(p);
+  source.edition.content=contenu.replace('  Prévenir Camille.', '  <!-- projet-plus:en-cours -->');
+  const vue=preparer(source,{...op,type:'terminer',jalon:libres,tache:'Préparer l’annonce',texte:''},jour);
+  assert.equal(vue.avant,'En cours');
+  assert.equal(vue.apres,'Terminée');
+  assert.ok(!vue.content.includes('projet-plus:en-cours'));
+  assert.ok(vue.content.includes('- [x] Préparer l’annonce\r\n- [ ] Relire le devis'));
+});
+
 test('cases indépendantes, parent exact, fins de ligne et autres champs préservés',()=>{
   const source=structuredClone(p);
   const avant=source.edition.content=contenu.replace('  Prévenir Camille.','  - [ ] Relire la pièce');
