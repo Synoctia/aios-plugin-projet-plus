@@ -53,7 +53,7 @@ L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. 
 
 ## Smarty sur demande
 
-L’accès au dépôt privé de Smarty est nécessaire. Sous Windows 11 sur NTFS, utilise Python 3.10+ et le compte propriétaire sans élévation. Smarty utilise Codex natif avec l’isolation AppContainer. Claude Code reste indisponible sous Windows tant que le contrôle du quota manque.
+L’accès au dépôt privé de Smarty est nécessaire. Sous Windows 11 sur NTFS, utilise Python 3.10+ et le compte propriétaire sans élévation. Smarty utilise la CLI de Codex Desktop avec l’isolation AppContainer. Claude Code reste indisponible sous Windows tant que le contrôle du quota manque.
 
 Après le diagnostic et l’arrêt d’Interface, utilise un clone autorisé du tag `v0.10.0` dans un dossier temporaire distinct de Projets+. Pour une installation commune, remplace `maj` par `installer`. Arrête la procédure dès la première erreur.
 

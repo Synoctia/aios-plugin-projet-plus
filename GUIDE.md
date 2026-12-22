@@ -89,7 +89,7 @@ Survole l’icône d’information près des agents ou sélectionne-la au clavie
 
 À chaque ouverture, Smarty vérifie localement les agents configurés et leur connexion. Seuls les agents disponibles sont sélectionnables. Si les deux sont disponibles, Smarty reprend le dernier choix dans la page, ou Codex à la première ouverture. Chaque brouillon reste associé à son agent. Le quota est contrôlé à l’envoi.
 
-Sous Windows, Smarty utilise l’exécutable natif de Codex dans un environnement isolé par AppContainer, sans élévation. Claude Code reste indisponible sur ce système tant que son quota ne peut pas être contrôlé.
+Sous Windows, Smarty utilise la CLI de Codex Desktop dans un environnement isolé par AppContainer, sans élévation. Claude Code reste indisponible sur ce système tant que son quota ne peut pas être contrôlé.
 
 Si aucun agent n’est disponible, vérifie l’installation et la connexion de Codex ou, sous Linux, de Claude Code, puis clique sur **Actualiser**. Les autres fonctions de Projets+ restent accessibles.
 
