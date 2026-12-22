@@ -54,6 +54,9 @@ def utilisateur():
 
 UID = utilisateur()
 AUTORISES = {UID, "S-1-5-18", "S-1-5-32-544"}  # compte, SYSTEM et administrateurs
+# Python crée ses répertoires temporaires avec OWNER RIGHTS (OW).
+# Le propriétaire est contrôlé avant toute lecture de la DACL.
+LECTEURS_PRIVES = AUTORISES | {"S-1-3-4"}
 
 
 def proprietaire(path, prive=False):
@@ -80,7 +83,7 @@ def proprietaire(path, prive=False):
             genre = c.c_ubyte.from_address(entree.value).value
             if genre == 1:  # ACCESS_DENIED_ACE
                 continue
-            if genre != 0 or sid(entree.value + 8) not in AUTORISES:
+            if genre != 0 or sid(entree.value + 8) not in LECTEURS_PRIVES:
                 raise ValueError(f"Permissions trop larges pour {path}")
     finally:
         liberer(desc)

@@ -14,7 +14,7 @@
   "lib/livrables.js": "a7849f901dd74f715fbc2d746a16d84c322ab608db802810a066b607c06b91ad",
   "lib/projets.js": "c8c0ed6caa6549dad33e6ef11d87155e153d8914ad2a93f37af71d65597c6e42",
   "lib/propositions.js": "21133a66640554fde84e67742b498462a8df9bec75b7138d94337f8488d8ae45",
-  "lib/windows_native.py": "be010f42f43337f485ca6a7c5d87bb3831dbaa109a7b3312e618c241ef2826fb",
+  "lib/windows_native.py": "b9e557432be24edee5ee073fc706688598c47187456c8325f4b771c2a59ac2b8",
   "routes.js": "4d041783cee4b8e8b4471d17a8ae2f8fe39e90e26301c8f905a37dba593d0bda",
   "skills/creer-projet/SKILL.md": "24267f5a333cb70f2e24dacb28693a8a48a57e628bb31046bb91da56835910cb",
   "skills/creer-projet/agents/openai.yaml": "db476be1e3f4b86910b8c145cc2d17c577e1f7bf53beea6005c198e0384fdbf2",
