@@ -1,5 +1,9 @@
 # Historique de Projets+
 
+## 0.17.1 · 22 décembre 2026
+
+- Sous Windows, l’activation accepte la fin de ligne CRLF que le catalogue du socle écrit dans `VERSION`. Tous les autres fichiers restent vérifiés octet par octet.
+
 ## 0.17.0 · 22 décembre 2026
 
 - Projets+ fonctionne sous Windows 11 natif sur NTFS avec un compte standard. Smarty reste disponible sous Linux.

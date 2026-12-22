@@ -64,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "104 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.17.0",
+        "version": "0.17.1",
         "signes": [],
         "requiert": [
             "interface"
@@ -86,6 +86,13 @@ ENTREES = {
 }
 
 
+def version_catalogue(data):
+    # plugins.py réécrit VERSION en mode texte après extraction de l’archive.
+    # N’accepter que la version publiée suivie d’une seule fin de ligne CRLF.
+    version = ENTREES[PP]["version"].encode("ascii")
+    return version + b"\n" if data == version + b"\r\n" else data
+
+
 def paquet(nom, base=BASE):
     """Ne lire que les fichiers publiés. Le manifeste contrôle la copie, pas l'identité de l'auteur."""
     direct(base, True)
@@ -99,6 +106,8 @@ def paquet(nom, base=BASE):
                not any(not part or part.startswith(".") or part == "data" for part in cle.split("/")),
                "Chemin inattendu dans le manifeste")
         data = direct(base / cle).read_bytes()
+        if nom == PP and cle == "VERSION":
+            data = version_catalogue(data)
         exiger(empreinte(data) == digest, f"Fichier altéré {nom}/{cle}")
         fichiers[cle] = data
     exiger(fichiers["VERSION"].decode().strip() == ENTREES[nom]["version"] and
@@ -233,6 +242,8 @@ def installation(root, cfg):
                if os.path.lexists(root / "plugins" / nom)}
     lien = root / "skills/creer-projet"
     if not os.path.lexists(activation):
+        if PP in plugins and "VERSION" in plugins[PP]:
+            plugins[PP]["VERSION"] = version_catalogue(plugins[PP]["VERSION"])
         exiger(not plugins or plugins == {PP: paquet(PP)}, "Plugin existant non géré. Aucun remplacement automatique.")
         exiger(not os.path.lexists(lien), "Skill creer-projet déjà occupée")
         return plugins, {}
