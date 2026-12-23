@@ -141,6 +141,10 @@ Ouvre un livrable depuis la vue d’ensemble ou Documents.
 - **Fichiers** indique le chemin de la fiche, le fichier associé, la date et l’aperçu Markdown. Un fichier validé peut avoir quitté l’Outbox. La fiche du livrable donne son statut actuel, même si le projet ou la version historique du rapport évoquent encore la validation.
 - **Commentaires** lit les remarques encore présentes dans le Bureau pour le chemin exact de cette fiche. Les anciennes relectures consignées dans le Markdown restent dans Fichiers.
 
+Depuis **À examiner** ou **Documents**, clique sur **Modifier la fiche** pour ouvrir l’éditeur d’Interface. **Terminé** enregistre tes changements. Ferme le panneau pour retrouver le même document actualisé. La fiche reste **À valider** dans l’Outbox jusqu’à ta confirmation. Si tu fermes avec des modifications en attente, l’éditeur te propose de les enregistrer ou de les abandonner.
+
+Le bouton apparaît pour les fiches Markdown modifiables d’un projet déverrouillé et non archivé. L’édition porte sur la fiche, même lorsqu’une pièce jointe est affichée.
+
 Sur un livrable rattaché au projet déverrouillé, **Commenter** ajoute un commentaire local. **Demander une correction** enregistre un commentaire portant la mention « Correction demandée ». Les deux utilisent `/local/commentaires`. Rien n’est envoyé automatiquement à un agent. Le statut et les tâches restent inchangés.
 
 **Valider le livrable** apparaît pour une fiche à valider présente dans l’Outbox, avec une empreinte vérifiable. Après confirmation, Projets+ relit le livrable et sa pièce pour détecter les changements, puis appelle `/local/outbox/valider` pour cette seule fiche. Ce contrôle ne verrouille pas le fichier. L’Outbox clôture la fiche et range la pièce. Les commentaires restent disponibles. La commande Annuler du projet ne défait ni les validations ni les commentaires.

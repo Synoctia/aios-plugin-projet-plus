@@ -1,5 +1,10 @@
 # Historique de Projets+
 
+## 0.21.0 · 23 décembre 2026
+
+- **Modifier la fiche** ouvre l’éditeur natif d’Interface depuis **À examiner** et **Documents**. À la fermeture, Projets+ actualise le livrable et conserve ta position.
+- Le livrable reste **À valider** dans l’Outbox jusqu’à ta confirmation. Les projets verrouillés ou archivés restent en lecture seule.
+
 ## 0.20.0 · 22 décembre 2026
 
 - Projets+ s’ouvre sur « Tous les projets ». La synthèse affiche le statut, l’avancement, la prochaine action et l’échéance de chaque projet en cours. Les archives restent séparées.

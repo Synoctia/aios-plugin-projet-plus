@@ -27,6 +27,9 @@ window.ProjetPlusRevue = function({esc,date,preview,label,writable,show,lock,rel
     }
   }
   const eligible=(p,d)=>writable(p)&&d.commentable&&p.livrables.includes(d);
+  // Le serveur vérifie que la fiche Markdown est modifiable et appartient au projet.
+  const canEdit=(p,d)=>eligible(p,d)&&d.disponible&&/\.(md|markdown)$/i.test(d.chemin)&&
+    typeof window.SM4RTCalque?.ouvrir==='function';
   const canValidate=(p,d)=>eligible(p,d)&&d.hash&&d.statut==='a-valider'&&d.inOutbox;
   const btn=(key,text,primary=false)=>`<button type="button" class="btn${primary?' primaire':''}" data-review="${key}">${text}</button>`;
   const file=path=>path?`<code>${esc(path)}</code>`:'';
@@ -79,7 +82,8 @@ window.ProjetPlusRevue = function({esc,date,preview,label,writable,show,lock,rel
     const warn=d.statut==='a-valider'&&!canValidate(p,d)?
       `<small>${p.outboxUnavailable?'Outbox indisponible.':!d.inOutbox?'Livrable absent de l’Outbox.':'Pièce à vérifier.'} Relis le projet avant de valider.</small>`:'';
 
-    return warn+smarty+(p.notesUnavailable?'':btn('comment','Commenter')+btn('correct','Demander une correction'))+
+    return warn+smarty+(canEdit(p,d)?btn('edit','Modifier la fiche'):'')+
+      (p.notesUnavailable?'':btn('comment','Commenter')+btn('correct','Demander une correction'))+
       (canValidate(p,d)?btn('validate','Valider le livrable',true):'');
   }
   function clear(){
@@ -88,8 +92,31 @@ window.ProjetPlusRevue = function({esc,date,preview,label,writable,show,lock,rel
     dialog.oncancel=null;
     $('close').disabled=false;
   }
-  function open(p,d){
-    let tab='document', mode='', saving=false, blocked=false, message='';
+  function editSheet(path){
+    return new Promise(resolve=>{
+      let observer;
+      window.SM4RTCalque.ouvrir(path,()=>{observer?.disconnect();resolve();});
+      // Interface 1.2.1 ouvre d’abord en lecture. Activer une seule fois son
+      // bouton natif, si présent. Sans ce bouton, le calque reste utilisable.
+      document.querySelector('#calque iframe')?.addEventListener('load',event=>{
+        const frame=event.currentTarget;
+        const doc=frame.contentDocument;
+        if(!doc||new URL(doc.URL).searchParams.get('f')!==path)return;
+        const edit=doc.getElementById('edit');
+        if(!edit)return;
+        function start(){
+          if(edit.hidden)return;
+          observer?.disconnect();
+          edit.click();
+        }
+        observer=new MutationObserver(start);
+        observer.observe(edit,{attributes:true,attributeFilter:['hidden']});
+        start();
+      },{once:true});
+    });
+  }
+  function open(p,d,{tab='document',blocked=false,message='',offset=0}={}){
+    let mode='', saving=false;
     show(d.nom,'');
     dialog.classList.add('review-dialog');
     dialog.oncancel=e=>{if(saving)e.preventDefault();};
@@ -125,6 +152,59 @@ window.ProjetPlusRevue = function({esc,date,preview,label,writable,show,lock,rel
       for(const b of body.querySelectorAll('[data-doc-tab]'))b.disabled=!!mode;
       body.querySelector('.doc-actions').innerHTML=actions(p,d,mode);
       ($('review-text')||body.querySelector('[data-review=cancel]')||body.querySelector('[aria-pressed=true]')).focus();
+    }
+    async function edit(){
+      if(mode||!canEdit(p,d))return;
+      const path=d.chemin, slug=p.slug;
+      const position=body.querySelector('.doc-page').scrollTop;
+      const y=window.scrollY;
+      saving=true;
+      lock(true);
+      $('status').hidden=true;
+      $('review-result').textContent='Ouverture de la fiche…';
+      body.inert=true;
+      $('close').disabled=true;
+      try{
+        const before=await reload(slug);
+        const item=before.livrables.find(x=>x.chemin===path);
+        if(!item||!canEdit(before,item)){
+          update(before);
+          p=before;
+          if(item)d=item;
+          blocked=true;
+          message='Édition indisponible. Vérifie le projet et la fiche.';
+          draw();
+          return;
+        }
+        // Un dialogue modal rendrait le calque natif inaccessible.
+        dialog.close();
+        $('main').inert=true;
+        await editSheet(path);
+        const fresh=await reload(slug);
+        const target=fresh.livrables.find(x=>x.chemin===path);
+        update(fresh);
+        p=fresh;
+        if(target)d=target;
+        else{
+          blocked=true;
+          message='Cette fiche ne figure plus dans les livrables du projet.';
+        }
+      }catch{
+        blocked=true;
+        message='Fiche indisponible. Ferme cette fenêtre et relis le projet avant de continuer.';
+        if(dialog.open)draw();
+      }finally{
+        $('main').inert=false;
+        body.inert=false;
+        $('close').disabled=false;
+        saving=false;
+        if(!dialog.open){
+          open(p,d,{tab,blocked,message,offset:position});
+          window.scrollTo({top:y,behavior:'instant'});
+          body.querySelector('[data-review=edit]')?.focus({preventScroll:true});
+        }
+        finish();
+      }
     }
     async function submit(){
       const validate=mode==='validate', correction=mode==='correct';
@@ -195,10 +275,12 @@ window.ProjetPlusRevue = function({esc,date,preview,label,writable,show,lock,rel
       if(docTab&&!mode){tab=docTab;message='';draw(true);return;}
       if(!blocked&&!mode&&b.id==='smarty-rapport')return window.ProjetPlusSmarty.open(p,d);
       if(blocked||!review)return;
+      if(review==='edit')return edit();
       if(review==='confirm'||review==='submit')return submit();
       prompt(review==='cancel'?'':review);
     };
     draw();
+    if(offset)body.querySelector('.doc-page').scrollTop=offset;
   }
   return {open,clear,attach,status,isCorrection};
 };

@@ -49,6 +49,7 @@
 .review-notice,#review-result:not(:empty){padding:8px var(--pad);font-size:13px;background:var(--surface-2);color:var(--texte-doux)}
 #review-result:not(:empty){color:var(--texte);background:var(--accent-doux)}
 .doc-actions{border-top:1px solid var(--bord);padding-block:12px;justify-content:flex-end}
+body:has(#calque){overflow:hidden}
 .doc-actions label,.review-confirm{width:100%;font-size:15px;font-weight:550}
 .doc-actions small{font-weight:400}
 .doc-actions textarea{display:block;font:15px/1.4 var(--police);background:var(--surface-2);color:inherit;border:1px solid var(--bord-fort);border-radius:6px;padding:9px;width:100%;resize:vertical;max-height:30dvh;margin:6px 0}
