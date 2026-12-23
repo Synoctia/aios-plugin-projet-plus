@@ -9,12 +9,12 @@ import tempfile
 
 from playwright.sync_api import expect, sync_playwright
 
-SLUG = 'integration-de-mistral-vibe'
-TITLE = 'Intégration de Mistral Vibe'
-MESSAGE = 'Message à Camille pour proposer Vibe CLI'
-SECOND = 'Note de cadrage de Vibe CLI'
-MAIN = 'domaines/operations/message-camille-vibe-cli.md'
-NOTE = 'domaines/operations/cadrage-vibe-cli.md'
+SLUG = 'site-vitrine-artisan'
+TITLE = 'Création du site vitrine d’un artisan'
+MESSAGE = 'Message de présentation de la maquette'
+SECOND = 'Note de cadrage du site vitrine'
+MAIN = 'domaines/operations/presentation-maquette.md'
+NOTE = 'domaines/operations/cadrage-site.md'
 PROJECT = f'projets/{SLUG}.md'
 
 
@@ -38,10 +38,10 @@ projet: {SLUG}
 
     project = f"""---
 type: projet
-resume: Préparer une proposition d’intégration de Vibe CLI dans SMART AIOS.
+resume: Présenter la maquette du site et les services de l’atelier.
 statut: actif
 {base}
-prochaine_etape: Relire le message de proposition
+prochaine_etape: Relire le message de présentation
 ---
 # {TITLE}
 
@@ -50,8 +50,8 @@ prochaine_etape: Relire le message de proposition
 Examiner les deux livrables de démonstration. Aucun envoi prévu.
 
 ## Jalons
-- [ ] Proposition
-  - [ ] Relire le message de proposition
+- [ ] Maquette
+  - [ ] Relire le message de présentation
 
 ## Tâches
 
@@ -65,8 +65,8 @@ Examiner les deux livrables de démonstration. Aucun envoi prévu.
 
 ## Historique
 """
-    return {PROJECT: project, MAIN: doc(MESSAGE, 'Salut Camille,\n\nEst-ce que tu serais ouvert à l’ajout de Vibe CLI dans le socle de SMART AIOS ?'),
-            NOTE: doc(SECOND, 'Préciser les usages possibles de Vibe CLI avant toute intégration.')}
+    return {PROJECT: project, MAIN: doc(MESSAGE, 'Salut à tous,\n\nQue pensez-vous de la maquette de la page d’accueil ?'),
+            NOTE: doc(SECOND, 'Préciser les services à présenter sur le site.')}
 
 
 def test(page, app):
@@ -125,11 +125,11 @@ def test(page, app):
         expect(loc('#reader[open]')).to_be_visible()
 
     start(MAIN)
-    paragraph = editor.locator('#preview p').filter(has_text='Salut Camille')
+    paragraph = editor.locator('#preview p').filter(has_text='Salut à tous')
     paragraph.select_text()
-    page.keyboard.insert_text('Bonjour Camille,')
+    page.keyboard.insert_text('Bonjour à tous,')
     done()
-    expect(loc('.doc-page')).to_contain_text('Bonjour Camille')
+    expect(loc('.doc-page')).to_contain_text('Bonjour à tous')
     expect(loc('.doc-state')).to_have_text('À valider')
     assert 'statut: a-valider' in (app / MAIN).read_text() and MAIN in outbox()
     print('Ouverture native, enregistrement et retour dans le Pont OK')
@@ -143,7 +143,7 @@ def test(page, app):
     loc('.tabs').get_by_text('Documents', exact=True).click()
     docs = loc('.docs [data-doc]')
     docs.filter(has_text=MESSAGE).click()
-    expect(loc('.doc-page')).to_contain_text('Bonjour Camille')
+    expect(loc('.doc-page')).to_contain_text('Bonjour à tous')
     print('Validation explicite, retrait Outbox et À examiner, Documents OK')
     loc('#close').click()
     docs.filter(has_text=SECOND).click()
