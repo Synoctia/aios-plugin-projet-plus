@@ -1,5 +1,11 @@
 # Historique de Projets+
 
+## 0.22.0 · 24 décembre 2026
+
+- Accès à la fiche client depuis le projet. Choix facultatif du client à la création et ouverture du formulaire depuis Clients.
+- Depuis Clients 0.2.0, le domaine du carnet est présélectionné quand il est disponible. Tu peux le changer avant de créer le projet.
+- Les associations restent dans le carnet. Aucun changement de format des projets.
+
 ## 0.21.0 · 23 décembre 2026
 
 - **Modifier la fiche** ouvre l’éditeur natif d’Interface depuis **À examiner** et **Documents**. À la fermeture, Projets+ actualise le livrable et conserve ta position.

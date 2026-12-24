@@ -98,7 +98,7 @@ module.exports=({outils,racine,dossier}={})=>{
             try{domaines=creation.domaines(outils);}catch{}
             if(!domaines.length)espace.avertissements.push('Création indisponible. Vérifie les domaines dans les réglages.');
           }
-          return { version, projets, domaines, statuts: espace.statuts, fin: espace.fin, avertissements: espace.avertissements };
+          return { version, projets, domaines, clients:active&&domaines.length>0, statuts: espace.statuts, fin: espace.fin, avertissements: espace.avertissements };
         }
         const { slug } = query || {};
         if (typeof slug !== 'string' || !slug || /[\\/\x00-\x1f]/.test(slug)) {
@@ -152,7 +152,7 @@ module.exports=({outils,racine,dossier}={})=>{
           const r=await officiel(req,'files/save',{path:rel,base,content});
           indexe=r.path===rel&&r.hash===base&&r.index?.ok===true;
         }catch{} // La création est acquise, même si l’indexation échoue.
-        return {ok:true,slug,indexe};
+        return {ok:true,slug,indexe,hash:base};
       });
     }catch(e){
       if(e instanceof ErreurProjetPlus)throw e;

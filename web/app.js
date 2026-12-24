@@ -48,6 +48,8 @@
   }
 
   let projects = [], documents = [], current, controller, loading, observer;
+  const crm=window.ProjetPlusClients;
+  window.addEventListener('focus',()=>{if(current)crm.show(current);});
   const slugInUrl = () => new URLSearchParams(location.search).get('slug');
   const href = slug => '?slug='+encodeURIComponent(slug);
   async function get(suffix, signal) {
@@ -748,6 +750,7 @@
       </div>${progress(p)}</section>
       <nav class="tabs" aria-label="Vues du projet">${tabsBar}</nav>
       ${notices(p.avertissements)}${content[tab]() }`;
+    crm.show(p);
     if($('track'))alignTimeline();
     if(tab==='history') loadHistory(p.slug);
   }
@@ -825,34 +828,58 @@
   function field(name,title,value='',type='text'){
     return `<label>${title}<input type="${type}" name="${name}" value="${esc(value)}" ${type==='text'?'required maxlength="500"':'min="0001-01-01" max="9999-12-31"'}></label>`;
   }
-  function nouveau(){
-    if(busy||!domaines.length)return;
-    editing={type:'creation'};
+  async function nouveau(id='',source=''){
+    if(busy||$('editor').open)return;
+    if(!domaines.length){
+      if(id)feedback('Création de projet indisponible. Vérifie les domaines et l’activation de Projets+.',true);
+      return;
+    }
+    const url=location.href;
+    const data=await crm.directory(source);
+    if(busy||$('editor').open||url!==location.href)return;
+    const choices=data?.clients.filter(c=>!c.archived)||[];
+    if(id&&!choices.some(c=>c.id===id)){
+      feedback('Fiche client introuvable, archivée ou indisponible. Aucun projet créé.',true);
+      return;
+    }
+    editing={type:'creation',choices,provider:data?.provider};
     $('editor-title').textContent='Nouveau projet';
     $('fields').innerHTML=`
       <label>Nom du projet<input name="titre" required maxlength="120" autofocus placeholder="Ex. Refonte du site"></label>
-      <label>Domaine<select name="domaine" required>
-        ${domaines.length===1?'':'<option value="">Choisir un domaine</option>'}
-        ${domaines.map(d=>`<option value="${esc(d)}">${esc(nomDomaine(d))}</option>`).join('')}
-      </select></label>
+      ${choices.length?'<label>Client (facultatif)<select name="client"><option value="">Aucun client</option></select></label>':''}
+      <div>
+        <label>Domaine d’activité<select name="domaine" required aria-describedby="domain-help">
+          ${domaines.length===1?'':'<option value="">Choisir un domaine</option>'}
+          ${domaines.map(d=>`<option value="${esc(d)}">${esc(nomDomaine(d))}</option>`).join('')}
+        </select></label>
+        <small id="domain-help">Permet à ton AIOS de classer ce projet dans ton organisation.</small>
+      </div>
       <label>Objectif (facultatif)<input name="resume" maxlength="300"></label>
       <label>Première tâche<input name="premiere" required maxlength="240" placeholder="Ex. Réunir les contenus existants"></label>
       ${field('echeance','Échéance (facultative)','','date')}`;
     $('form-error').hidden=true;
+    const form=$('edit-form').elements;
+    if(choices.length)crm.options(form.client,choices,id);
+    if(id&&domaines.includes(data.domain))form.domaine.value=data.domain;
     $('apply').textContent='Créer le projet';
     $('editor').showModal();
   }
   async function creer(fields){
     if(busy)return;
     lock(true);
-    let projet;
+    const choice=editing.choices.find(c=>c.id===fields.client);
+    delete fields.client;
+    let projet,unlinked=false;
     try{
+      const client=choice?await crm.confirm(editing.provider,choice):null;
+      if(pendingNavigation)throw Error('Création interrompue.');
       const response=await fetch('/local/projet-plus/creer',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(fields),signal:AbortSignal.timeout(35000)});
       const data=await response.json();
       if(!response.ok||!data.ok||!ProjetPlusEdition.slugValide(data.slug))
         throw Error(data.error||'Création à vérifier. Relis la liste des projets.');
       projet=data;
+      if(client)unlinked=!await crm.attach(client,projet);
     }catch(e){
       feedback('');
       $('form-error').hidden=false;
@@ -867,6 +894,10 @@
     if(current?.slug!==projet.slug)return;
     $('project-title').focus({preventScroll:true});
     window.scrollTo({top:0,behavior:'instant'});
+    if(unlinked){
+      feedback('Projet créé. Vérifie le lien dans la fiche client et associe ce projet existant si nécessaire.',true);
+      return;
+    }
     feedback(projet.indexe?'Projet créé.':'Projet créé. Actualisation des index à vérifier dans SM4RT.',!projet.indexe);
   }
   function openEditor(op){
@@ -1136,7 +1167,7 @@
       if(pendingNavigation){pendingNavigation=false;navigate();}
     }
   };
-  $('new-project').onclick=nouveau;
+  $('new-project').onclick=()=>nouveau();
   $('reload').onclick=()=>load();
   let pendingNavigation=false;
   function navigate(){
@@ -1241,5 +1272,12 @@
       if(el){const details=el.closest('details');if(details)details.open=true;ConfirmationProjetPlus.reperer(el,retour);}
     }
   });
-  load();
+  const initial=new URL(location.href);
+  load().then(()=>{
+    const q=initial.searchParams;
+    if(initial.href!==location.href||q.get('nouveau')!=='1'||!q.has('client'))return;
+    history.replaceState(null,'',location.pathname);
+    if(!q.get('client'))return feedback('Identifiant client manquant.',true);
+    nouveau(q.get('client'),q.get('carnet')||'');
+  });
 })();

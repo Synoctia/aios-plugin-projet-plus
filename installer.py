@@ -64,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "111 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.21.0",
+        "version": "0.22.0",
         "signes": [],
         "requiert": [
             "interface"
@@ -235,7 +235,7 @@ def verifier_duo_windows(plugins):
     if SM in plugins:
         versions = tuple(plugins.get(n, {}).get("VERSION", b"").strip() for n in (PP, SM))
         cible = tuple(ENTREES[n]["version"].encode("ascii") for n in (PP, SM))
-        exiger(versions in (cible, (b"0.20.0", b"0.10.1"), (b"0.18.3", b"0.10.1"), (b"0.18.2", b"0.10.1"), (b"0.18.1", b"0.10.1"), (b"0.18.0", b"0.10.0")),
+        exiger(versions in (cible, (b"0.21.0", b"0.10.1"), (b"0.20.0", b"0.10.1"), (b"0.18.3", b"0.10.1"), (b"0.18.2", b"0.10.1"), (b"0.18.1", b"0.10.1"), (b"0.18.0", b"0.10.0")),
                "Versions de Projets+ et Smarty incompatibles sous Windows. Mets à jour les deux plugins.")
 
 

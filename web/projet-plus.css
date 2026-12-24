@@ -42,6 +42,7 @@
 .hero::before{content:"";position:absolute;top:-1px;left:var(--pad);width:48px;height:2px;background:var(--accent);box-shadow:var(--lueur)}
 .meta{gap:14px}
 .meta .state{padding:4px 10px;border-radius:20px;background:var(--surface-2)}
+#main #client-lie{margin:5px 0;max-width:100%;height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere}
 #main #project-title{font-size:clamp(24px,2.7cqw,35px);margin:13px 0 21px;outline:none}
 .next{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:3px 8px}
 .next h4{grid-column:1/-1}

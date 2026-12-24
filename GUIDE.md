@@ -166,3 +166,9 @@ Le serveur de Projets+ vérifie le verrou, reconstruit la modification, compare 
 ## Installation, mise à jour et retrait
 
 Suis les [instructions techniques](PLUGIN.md). L’activation est propre à chaque installation. Les données locales des plugins et leurs sauvegardes se trouvent dans `.git/projets-plus/`. Une synchronisation Git ne les transfère pas. Les fichiers de projet restent dans `projets/`.
+
+## Relier une mission à un client
+
+Avec le plugin **Clients**, choisis un client dans **Nouveau projet** ou ouvre **Projets liés** puis **Créer un projet** dans sa fiche. Avec Clients 0.2.0 ou plus récent, le formulaire propose le client et le domaine d’activité du carnet. Tu peux changer ce domaine. Si le carnet ne précise aucun domaine disponible, choisis-le dans la liste. Rien ne s’écrit avant confirmation. Pour une mission existante, active son édition et associe-la depuis la fiche client.
+
+Le lien sous le titre du projet ouvre la fiche dans un nouvel onglet. Si la liaison échoue après création, vérifie la fiche et associe le projet existant. Les liens restent dans le carnet. Sans carnet disponible, Projets+ fonctionne seul.

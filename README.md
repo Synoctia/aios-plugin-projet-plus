@@ -4,9 +4,9 @@ Retrouve tous tes projets, leurs échéances et les prochaines actions depuis le
 
 Plugin pour [SMART AIOS](https://github.com/thomrichard/aios-V2) développé par [Synoctia](https://github.com/Synoctia).
 
-### [Nouveautés de la version 0.21.0](CHANGELOG.md)
+### [Nouveautés de la version 0.22.0](CHANGELOG.md)
 
-Depuis **À examiner** ou **Documents**, clique sur **Modifier la fiche**. À la fermeture de l’éditeur, tu retrouves le livrable actualisé. La validation reste une action séparée.
+Avec [Clients 0.2.0](https://github.com/Synoctia/aios-plugin-clients) ou plus récent, crée un projet depuis une fiche client et retrouve cette fiche sous le titre du projet. Les deux plugins restent utilisables séparément.
 
 ## Prérequis
 
@@ -39,7 +39,7 @@ Ajoute cet objet au tableau `plugins` en conservant les autres entrées. Si `pro
   "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
   "poids": "111 Ko",
   "depot": "Synoctia/aios-plugin-projet-plus",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "signes": [],
   "requiert": ["interface"]
 }

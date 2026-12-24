@@ -17,6 +17,7 @@ class Catalogue(unittest.TestCase):
         verifier = outil["verifier_duo_windows"]
         duo = {n: {"VERSION": (outil["ENTREES"][n]["version"] + "\n").encode()} for n in (pp, sm)}
         verifier(duo)
+        verifier({pp: {"VERSION": b"0.21.0"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.20.0"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.18.3"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.18.2"}, sm: {"VERSION": b"0.10.1"}})
