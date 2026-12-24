@@ -10,7 +10,7 @@ Avec [Clients 0.2.0](https://github.com/Synoctia/aios-plugin-clients) ou plus r�
 
 ## Prérequis
 
-- SMART AIOS V2 avec Interface 1.2.1
+- SMART AIOS V2 avec Interface 1.2.1 ou 1.3.0
 - Linux ou Windows 11 natif sur NTFS, avec Git, Python 3.10+ et Node.js 18+.
 - Smarty est facultatif. Sous Windows, il détecte automatiquement l’application de bureau avec Codex.
 

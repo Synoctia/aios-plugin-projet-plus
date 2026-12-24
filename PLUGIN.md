@@ -14,7 +14,7 @@ icone: <path d="M3 4h14M3 10h14M3 16h14"/><circle cx="7" cy="4" r="2"/><circle c
 
 Projets+ fonctionne seul. Conserve le plugin officiel `projets`. Installe Smarty uniquement sur demande.
 
-1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux ou Windows 11 sur NTFS, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans élévation. Sous Windows, utilise PowerShell et vérifie que `python.exe` est dans le PATH du compte qui lance Interface.
+1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux ou Windows 11 sur NTFS, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 ou 1.3.0 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans élévation. Sous Windows, utilise PowerShell et vérifie que `python.exe` est dans le PATH du compte qui lance Interface.
 2. Depuis cette racine, récupère la version publiée dans un dossier temporaire. Si le socle vient de télécharger exactement cette version, tu peux utiliser directement `outil="$PWD/plugins/projet-plus/installer.py"` à la place du clonage.
 
 Sous Windows, utilise PowerShell dans la racine de l’AIOS.

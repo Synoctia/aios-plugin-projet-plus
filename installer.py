@@ -204,7 +204,7 @@ def cible(root):
     direct(root / "systeme/scripts/index.py")
     exiger(charger(root / "systeme/contrat.json")["contrat"] == 1, "Contrat AIOS 1 requis")
     kit = root / "plugins/interface"
-    exiger(texte(kit / "VERSION").strip() == "1.2.1", "Version qualifiée d’Interface requise (1.2.1)")
+    exiger(texte(kit / "VERSION").strip() in ("1.2.1", "1.3.0"), "Interface 1.2.1 ou 1.3.0 requise")
     exiger((kit / charger(kit / "config/workspace.json")["root"]).resolve() == root,
            "Interface pointe vers un autre AIOS")
     port = charger(root / "systeme/interface/os-config.json").get("port", 50000)
@@ -478,7 +478,8 @@ def main():
         data = direct(root / CAT).read_bytes()
         catalogue(data)
         if action in ("diagnostic", "verifier", "exemple"):
-            print(f"AIOS {root} · Interface 1.2.1 · port {cfg['port']}")
+            interface = texte(root / "plugins/interface/VERSION").strip()
+            print(f"AIOS {root} · Interface {interface} · port {cfg['port']}")
             for name in (PP, SM):
                 if name in courants:
                     print(name, courants[name]["VERSION"].decode().strip())

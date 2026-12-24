@@ -2,6 +2,7 @@
 
 ## 0.22.0 · 24 décembre 2026
 
+- Prise en charge d’Interface 1.2.1 et 1.3.0.
 - Accès à la fiche client depuis le projet. Choix facultatif du client à la création et ouverture du formulaire depuis Clients.
 - Depuis Clients 0.2.0, le domaine du carnet est présélectionné quand il est disponible. Tu peux le changer avant de créer le projet.
 - Les associations restent dans le carnet. Aucun changement de format des projets.
