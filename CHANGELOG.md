@@ -1,6 +1,6 @@
 # Historique de Projets+
 
-## 0.22.1 · En préparation
+## 0.22.1 · 29 décembre 2026
 
 - L’installateur accepte les correctifs stables des branches Interface 1.2.x à partir de 1.2.1 et 1.3.x. Il vérifie que le socle et Interface prennent en charge le contrat 1.
 - Avec Interface 1.3.1 ou 1.3.2, utilise l’installateur de Projets+ 0.22.1 pour mettre à jour une installation 0.22.0.
