@@ -12,11 +12,38 @@ nom = outil["PP"]
 
 
 class Catalogue(unittest.TestCase):
+    def test_interface(self):
+        verifier = outil["verifier_interface"]
+        with tempfile.TemporaryDirectory() as dossier:
+            kit = Path(dossier).resolve()
+            (kit / "server.js").touch()
+            manifeste = kit / "PLUGIN.md"
+            version = kit / "VERSION"
+            manifeste.write_bytes(b"---\nname: interface\ncontrat: 1\n---\n")
+            for v in ("1.2.1", "1.2.10", "1.3.0", "1.3.1", "1.3.2", "1.3.10"):
+                with self.subTest(version=v):
+                    version.write_bytes((v + "\r\n").encode())
+                    verifier(kit)
+            for v in ("", "1.2.0", "1.1.9", "1.4.0", "2.0.0", "1.3", "1.3.02", "1.3.2-rc.1", "1.3.2.1"):
+                with self.subTest(version=v):
+                    version.write_bytes(v.encode())
+                    with self.assertRaisesRegex(ValueError, "Interface"):
+                        verifier(kit)
+            version.write_bytes(b"1.3.2\n")
+            manifeste.write_bytes(b"---\r\ncontrat: 1-2\r\n---\r\n")
+            verifier(kit)
+            for champ in ("", "contrat: 2", "contrat: 1-0", "contrat: 1bis", "contrat: 1\ncontrat: 2"):
+                with self.subTest(contrat=champ):
+                    manifeste.write_bytes(f"---\n{champ}\n---\ncontrat: 1\n".encode())
+                    with self.assertRaisesRegex(ValueError, "contrat"):
+                        verifier(kit)
+
     def test_versions_windows(self):
         pp, sm = nom, outil["SM"]
         verifier = outil["verifier_duo_windows"]
         duo = {n: {"VERSION": (outil["ENTREES"][n]["version"] + "\n").encode()} for n in (pp, sm)}
         verifier(duo)
+        verifier({pp: {"VERSION": b"0.22.0"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.21.0"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.20.0"}, sm: {"VERSION": b"0.10.1"}})
         verifier({pp: {"VERSION": b"0.18.3"}, sm: {"VERSION": b"0.10.1"}})

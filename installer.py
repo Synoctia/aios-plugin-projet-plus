@@ -64,7 +64,7 @@ ENTREES = {
         "description": "Créer, piloter, archiver et restaurer des projets depuis le Pont.",
         "poids": "111 Ko",
         "depot": "Synoctia/aios-plugin-projet-plus",
-        "version": "0.22.0",
+        "version": "0.22.1",
         "signes": [],
         "requiert": [
             "interface"
@@ -189,6 +189,22 @@ def signature(plugins):
     return {nom: {k: empreinte(v) for k, v in contenu.items()} for nom, contenu in plugins.items()}
 
 
+def verifier_interface(kit):
+    # Accepter les correctifs des branches testées. Rejouer la recette
+    # de lecture et d’écriture avant d’ouvrir une nouvelle branche mineure.
+    version = texte(kit / "VERSION").strip()
+    stable = re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version)
+    exiger(stable and (1, 2, 1) <= tuple(map(int, version.split("."))) < (1, 4, 0),
+           f"Interface {version} non prise en charge. Versions stables de 1.2.1 à 1.3.x requises.")
+    manifeste = texte(kit / "PLUGIN.md").removeprefix("\ufeff")
+    entete = re.split(r"^---[ \t]*$", manifeste, maxsplit=2, flags=re.MULTILINE)
+    champs = re.findall(r"^contrat:[ \t]*(.*)$", entete[1], re.MULTILINE) if len(entete) == 3 and not entete[0] else []
+    contrat = re.fullmatch(r"([0-9]+)(?:\s*-\s*([0-9]+))?", champs[0].strip()) if len(champs) == 1 else None
+    exiger(contrat and int(contrat[1]) <= 1 <= int(contrat[2] or contrat[1]),
+           "Interface doit déclarer la prise en charge du contrat AIOS 1.")
+    direct(kit / "server.js")
+
+
 def cible(root):
     exiger(sys.platform in ("linux", "win32") and sys.version_info >= (3, 10),
            "Linux ou Windows avec Python 3.10+ requis")
@@ -202,9 +218,10 @@ def cible(root):
         direct(root / rel, True)
     direct(root / ".git/HEAD")
     direct(root / "systeme/scripts/index.py")
-    exiger(charger(root / "systeme/contrat.json")["contrat"] == 1, "Contrat AIOS 1 requis")
+    contrat = charger(root / "systeme/contrat.json").get("contrat")
+    exiger(type(contrat) is int and contrat == 1, "Contrat AIOS 1 requis")
     kit = root / "plugins/interface"
-    exiger(texte(kit / "VERSION").strip() in ("1.2.1", "1.3.0"), "Interface 1.2.1 ou 1.3.0 requise")
+    verifier_interface(kit)
     exiger((kit / charger(kit / "config/workspace.json")["root"]).resolve() == root,
            "Interface pointe vers un autre AIOS")
     port = charger(root / "systeme/interface/os-config.json").get("port", 50000)
@@ -235,7 +252,7 @@ def verifier_duo_windows(plugins):
     if SM in plugins:
         versions = tuple(plugins.get(n, {}).get("VERSION", b"").strip() for n in (PP, SM))
         cible = tuple(ENTREES[n]["version"].encode("ascii") for n in (PP, SM))
-        exiger(versions in (cible, (b"0.21.0", b"0.10.1"), (b"0.20.0", b"0.10.1"), (b"0.18.3", b"0.10.1"), (b"0.18.2", b"0.10.1"), (b"0.18.1", b"0.10.1"), (b"0.18.0", b"0.10.0")),
+        exiger(versions in (cible, (b"0.22.0", b"0.10.1"), (b"0.21.0", b"0.10.1"), (b"0.20.0", b"0.10.1"), (b"0.18.3", b"0.10.1"), (b"0.18.2", b"0.10.1"), (b"0.18.1", b"0.10.1"), (b"0.18.0", b"0.10.0")),
                "Versions de Projets+ et Smarty incompatibles sous Windows. Mets à jour les deux plugins.")
 
 

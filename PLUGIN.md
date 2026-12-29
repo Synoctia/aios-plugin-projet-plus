@@ -14,15 +14,15 @@ icone: <path d="M3 4h14M3 10h14M3 16h14"/><circle cx="7" cy="4" r="2"/><circle c
 
 Projets+ fonctionne seul. Conserve le plugin officiel `projets`. Installe Smarty uniquement sur demande.
 
-1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux ou Windows 11 sur NTFS, un dépôt Git local avec dossier `.git`, le contrat 1, Interface 1.2.1 ou 1.3.0 configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans élévation. Sous Windows, utilise PowerShell et vérifie que `python.exe` est dans le PATH du compte qui lance Interface.
-2. Depuis cette racine, récupère la version publiée dans un dossier temporaire. Si le socle vient de télécharger exactement cette version, tu peux utiliser directement `outil="$PWD/plugins/projet-plus/installer.py"` à la place du clonage.
+1. Confirme la racine de l’AIOS et vérifie sa sauvegarde. Il faut Linux ou Windows 11 sur NTFS, un dépôt Git local avec dossier `.git`, le contrat 1, Interface stable 1.2.x (à partir de 1.2.1) ou 1.3.x configurée pour cet AIOS, Python 3.10+ et Node.js 18+. Travaille avec le compte propriétaire, sans élévation. Sous Windows, utilise PowerShell et vérifie que `python.exe` est dans le PATH du compte qui lance Interface.
+2. Pour une mise à jour, utilise toujours le script de la nouvelle version. Celui de Projets+ 0.22.0 refuse Interface 1.3.1 et 1.3.2. Depuis cette racine, récupère la version publiée dans un dossier temporaire. Pour une première installation, si le socle vient de télécharger exactement cette version, tu peux utiliser directement `outil="$PWD/plugins/projet-plus/installer.py"` à la place du clonage.
 
 Sous Windows, utilise PowerShell dans la racine de l’AIOS.
 
 ```powershell
 $racine = (Get-Location).Path
 $travail = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-git clone --depth 1 --branch v0.22.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
+git clone --depth 1 --branch v0.22.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail"
 $outil = Join-Path $travail "installer.py"
 python -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -32,7 +32,7 @@ Sous Linux, utilise Bash.
 ```bash
 racine="$PWD"
 travail="$(mktemp -d)"
-git clone --depth 1 --branch v0.22.0 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
+git clone --depth 1 --branch v0.22.1 https://github.com/Synoctia/aios-plugin-projet-plus.git "$travail/projet-plus"
 outil="$travail/projet-plus/installer.py"
 python3 -I -B "$outil" diagnostic --root "$racine"
 ```
@@ -47,7 +47,7 @@ python3 -I -B "$outil" verifier --root "$racine"
 python3 systeme/scripts/plugins.py liste
 ```
 
-4. Vérifie que `projet-plus` apparaît une seule fois en version 0.22.0. Relance Interface. Ouvre Projets+ et vérifie la version affichée près du titre. À la première installation, les fiches existantes sont en lecture seule. Une mise à jour conserve les verrous. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
+4. Vérifie que `projet-plus` apparaît une seule fois en version 0.22.1. Relance Interface. Ouvre Projets+ et vérifie la version affichée près du titre. À la première installation, les fiches existantes sont en lecture seule. Une mise à jour conserve les verrous. La skill `creer-projet` est liée dans `skills/`. Une nouvelle session de l’agent peut être nécessaire.
 
 L’installateur ajoute ou actualise l’entrée dans `plugins/catalogue.json`. Il refuse les dépôts inattendus et les doublons. Le téléchargement par le socle seul laisse l’activation à faire. Les empreintes vérifient la copie des fichiers. Utilise toujours le dépôt Synoctia attendu.
 
